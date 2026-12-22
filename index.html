@@ -856,7 +856,14 @@ async function copy(){commit();made();try{await navigator.clipboard.writeText(ur
 $('#copy').onclick=copy;
 $('#form').onsubmit=async e=>{e.preventDefault();commit();made();
   if(navigator.share){try{await navigator.share({title:'Сніжна куля',text:msg?'У цій кулі для тебе сховане послання. Відкрий і торкнись її':'Для тебе сніжна куля. Відкрий і торкнись її',url:url()});ui.show(false);}catch(x){if(x.name!=='AbortError')copy();}}else copy();};
-$('#music').onclick=()=>{const on=!music.on;try{on?music.start():music.stop();}catch(e){toast('Звук тут не працює');return;}$('#music').setAttribute('aria-pressed',on);};
+/* Музика вмикається з першого дотику: раніше браузери звук не пускають. Хто вимкнув, тому більше не грає */
+const keep=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
+const lamp=()=>$('#music').setAttribute('aria-pressed',music.on),WAKE=['touchend','click','keydown'];
+$('#music').onclick=()=>{const on=!music.on;try{on?music.start():music.stop();}catch(e){toast('Звук тут не працює');return;}keep('kulia-sound',on?'1':'0');lamp();};
+function first(e){if(rec.on)return;if(keep('kulia-sound')==='0'){hush();return;}if(e.target.closest&&e.target.closest('#music,#top'))return;
+  try{if(!music.on)music.start();else if(music.ac.state!=='running')music.ac.resume();lamp();setTimeout(()=>{if(music.ac.state==='running')hush();},300);}catch(x){hush();}}
+const hush=()=>WAKE.forEach(k=>removeEventListener(k,first,true));WAKE.forEach(k=>addEventListener(k,first,true));
+document.addEventListener('visibilitychange',()=>{if(!music.on)return;if(document.hidden)music.ac.suspend();else if(!document.body.classList.contains('clip'))music.ac.resume();});   // згорнули сторінку, і стало тихо
 /* ---------- Куля в руці ----------
    Safari на iPhone і новий Chrome на Android дають дані про рух лише після дотику й дозволу, тому перший крок завжди «торкнись». */
 const DM=window.DeviceMotionEvent,DO=window.DeviceOrientationEvent,fine=matchMedia('(pointer:fine)').matches&&!navigator.maxTouchPoints;
