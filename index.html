@@ -895,7 +895,10 @@ async function copy(s,ok){try{await navigator.clipboard.writeText(s);toast(ok);}
 $('#copy').onclick=()=>{commit();made();copy(url(),T.copied);};
 // посилання їде всередині тексту: якщо дати його окремо, частина програм бере лише адресу, а слова губить
 $('#form').onsubmit=async e=>{e.preventDefault();commit();made();const s=(msg?T.share1:T.share0)+'.\n'+url();
-  if(navigator.share){try{await navigator.share({text:s});ui.show(false);}catch(x){if(x.name!=='AbortError')copy(s,T.copiedAll);}}else copy(s,T.copiedAll);};
+  // меню «Поділитися» лише на телефоні: на комп'ютері воно незвичне, там просто копіюємо. Копія є завжди, навіть якщо меню закрили
+  if(!navigator.share||!matchMedia('(pointer:coarse)').matches)return copy(s,T.copiedAll);
+  let ok=false;try{navigator.clipboard.writeText(s).then(()=>{ok=true;},()=>{});}catch(e){}
+  try{await navigator.share({text:s});ui.show(false);}catch(x){if(ok)toast(T.copiedAll);else if(x.name!=='AbortError')copy(s,T.copiedAll);}};
 /* Музика вмикається з першого дотику: раніше браузери звук не пускають. Хто вимкнув, тому більше не грає */
 const keep=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
 const lamp=()=>{$('#music').setAttribute('aria-pressed',music.on);document.body.classList.toggle('quiet',keep('kulia-sound')==='0');},WAKE=['touchend','click','keydown'];
