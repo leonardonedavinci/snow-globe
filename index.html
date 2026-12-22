@@ -26,7 +26,7 @@ button:active{transform:scale(.97)}
 #bar{position:fixed;left:0;right:0;bottom:calc(44px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:12px;padding:0 20px;opacity:0;transition:opacity .6s,transform .3s ease-out;pointer-events:none}
 .ready #bar{opacity:1}.ready #bar>*{pointer-events:auto}.open #bar{opacity:0;transform:translateY(16px);visibility:hidden}
 #own{height:56px;padding:0 28px;border-radius:999px;background:#fff;color:var(--ink);font-weight:700;font-size:17px;white-space:nowrap}
-.ico{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.ico{flex:none;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .ico[aria-pressed=true]{background:#fff;color:var(--ink)}
 .ico svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #hint{position:fixed;left:24px;right:24px;bottom:calc(114px + env(safe-area-inset-bottom));text-align:center;font-weight:600;color:rgba(255,255,255,.86);text-shadow:0 1px 10px #000;opacity:0;transition:opacity .6s;pointer-events:none;text-wrap:balance}
@@ -61,7 +61,8 @@ button:active{transform:scale(.97)}
 #no{display:none;position:fixed;inset:0;place-content:center;text-align:center;padding:32px;font-weight:600}.nogl #no{display:grid;gap:10px}.nogl #bar,.nogl #hint{display:none}#nm{font-size:34px;line-height:1.15;font-weight:850;text-wrap:balance}#no small{font-size:15px;font-weight:500;color:rgba(255,255,255,.72);margin-top:10px}
 @media (min-width:700px){#sheet,#clip{border-radius:28px;bottom:calc(var(--kb) + 24px);transform:translate(-50%,130%)}.chips{flex-wrap:wrap}}
 @media (max-height:760px){#sheet p{display:none}#sheet h1{font-size:22px;margin-bottom:4px}#sheet{padding-top:20px}}
-@media (max-width:359px){#own{padding:0 16px;font-size:16px}#bar{gap:8px;padding:0 12px}.ico{width:50px;height:50px}}
+@media (max-width:389px){#own{padding:0 20px}}
+@media (max-width:359px){#own{padding:0 14px;font-size:16px}#bar{gap:8px;padding:0 12px}.ico{width:50px;height:50px}}
 @media (prefers-reduced-motion:reduce){#sheet,#bar,#toast,button{transition-duration:.01s!important}}
 </style>
 </head>
@@ -835,7 +836,7 @@ const sent=new Set();let read=false;
 function made(){const h=toHash(text,msg);if(got||!h||sent.has(h))return;sent.add(h);count('made');
   try{if(!localStorage.getItem('kulia')){localStorage.setItem('kulia','1');count('people');}}catch(e){}}
 async function stats(){const [p,m,r,v,c,g]=await Promise.all(['people','made','read','video','threads','telegram'].map(k=>count(k,'get'))),f=x=>x===null?'?':x.toLocaleString('uk-UA');
-  $('#stats').textContent=`Людей ${f(p)} · Куль ${f(m)} · Прочитано ${f(r)} · Відео ${f(v)} · У Threads ${f(c)} · У Telegram ${f(g)}`;document.body.classList.add('stats');}
+  $('#stats').textContent=`Людей ${f(p)} · Куль ${f(m)} · Читали ${f(r)} · Відео ${f(v)} · Threads ${f(c)} · TG ${f(g)}`;document.body.classList.add('stats');}
 async function copy(){commit();made();try{await navigator.clipboard.writeText(url());toast('Посилання скопійовано');}catch(e){prompt('Скопіюй посилання:',url());}}
 $('#copy').onclick=copy;
 $('#form').onsubmit=async e=>{e.preventDefault();commit();made();
