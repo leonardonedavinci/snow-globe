@@ -528,7 +528,7 @@ uk:{def:'Веселих свят!',snow:'З Різдвом!',title:'Сніжна
   chips:['Дякую, що ти є','Обіймаю','Веселих свят!','З Різдвом!'],send:'Надіслати другові ›',film:'Відео для сторіс',copy:'Скопіювати посилання',ready:'Відео готове',post:'Викласти ›',down:'Завантажити',recing:'Знімаю відео',load:'Будую село…',
   no:'Цей браузер не показує 3D, тому снігу тут немає. Відкрий посилання в Chrome або Safari.',
   hid:'У снігу сховане послання. ',click:'Клацни по кулі',shake:'Струсни телефон',tap:'Торкнись кулі',tilt:'Тепер нахиляй і труси телефон',
-  copied:'Посилання скопійовано',copyMe:'Скопіюй посилання:',share1:'У цій кулі для тебе сховане послання. Відкрий і торкнись її',share0:'Для тебе сніжна куля. Відкрий і торкнись її',
+  copied:'Посилання скопійовано',copiedAll:'Скопійовано. Встав у чат',copyMe:'Скопіюй посилання:',share1:'У цій кулі для тебе сховане послання. Відкрий і торкнись її',share0:'Для тебе сніжна куля. Відкрий і торкнись її',
   nosound:'Звук тут не працює',norec:'Цей браузер не вміє знімати відео',norec2:'Не вдалося почати запис',recbad:'Відео не записалося, спробуй ще раз',useDown:'Скористайся кнопкою «Завантажити»',inChrome:'Відкрий сайт у Chrome, щоб зберегти відео',
   mark:'Напиши своє послання снігом',stats:['Людей','Куль','Читали','Відео']},
 en:{def:'Happy Holidays!',snow:'Merry Christmas!',title:'Snow Globe',other:'UA',to:'Перемкнути на українську',
@@ -537,7 +537,7 @@ en:{def:'Happy Holidays!',snow:'Merry Christmas!',title:'Snow Globe',other:'UA',
   chips:['Thank you for being you','Sending hugs','Happy Holidays!','Merry Christmas!'],send:'Send to a friend ›',film:'Video for Stories',copy:'Copy link',ready:'Your video is ready',post:'Share ›',down:'Download',recing:'Recording video',load:'Building the village…',
   no:'This browser can’t show 3D, so there is no snow here. Open the link in Chrome or Safari.',
   hid:'There’s a message hidden in the snow. ',click:'Click the globe',shake:'Shake your phone',tap:'Tap the globe',tilt:'Now tilt and shake your phone',
-  copied:'Link copied',copyMe:'Copy the link:',share1:'There’s a message for you hidden in this globe. Open it and tap the globe',share0:'A snow globe for you. Open it and tap the globe',
+  copied:'Link copied',copiedAll:'Copied. Paste it in a chat',copyMe:'Copy the link:',share1:'There’s a message for you hidden in this globe. Open it and tap the globe',share0:'A snow globe for you. Open it and tap the globe',
   nosound:'Sound doesn’t work here',norec:'This browser can’t record video',norec2:'Couldn’t start recording',recbad:'The video didn’t record, try again',useDown:'Use the Download button',inChrome:'Open the site in Chrome to save the video',
   mark:'Write your message in the snow',stats:['People','Globes','Read','Videos']}};
 const guess=()=>{for(const l of navigator.languages||[navigator.language||'']){const k=l.slice(0,2).toLowerCase();if(k==='en')return 'en';if(k==='uk'||k==='ru')return 'uk';}return 'en';};
@@ -891,10 +891,11 @@ function made(){const h=toHash(text,msg);if(got||!h||mine.has(h))return;mine.add
   try{if(!localStorage.getItem('kulia-2')){localStorage.setItem('kulia-2','1');count('people');}}catch(e){}}
 async function stats(){const [p,m,r,v,c,g]=await Promise.all(['people','made','read','video','threads','telegram'].map(k=>count(k,'get'))),f=x=>x===null?'?':x.toLocaleString(lang),[a,b,d,e]=T.stats;
   $('#stats').textContent=`${a} ${f(p)} · ${b} ${f(m)} · ${d} ${f(r)} · ${e} ${f(v)} · Threads ${f(c)} · TG ${f(g)}`;document.body.classList.add('stats');}
-async function copy(){commit();made();try{await navigator.clipboard.writeText(url());toast(T.copied);}catch(e){prompt(T.copyMe,url());}}
-$('#copy').onclick=copy;
-$('#form').onsubmit=async e=>{e.preventDefault();commit();made();
-  if(navigator.share){try{await navigator.share({title:T.title,text:msg?T.share1:T.share0,url:url()});ui.show(false);}catch(x){if(x.name!=='AbortError')copy();}}else copy();};
+async function copy(s,ok){try{await navigator.clipboard.writeText(s);toast(ok);}catch(e){prompt(T.copyMe,s);}}
+$('#copy').onclick=()=>{commit();made();copy(url(),T.copied);};
+// посилання їде всередині тексту: якщо дати його окремо, частина програм бере лише адресу, а слова губить
+$('#form').onsubmit=async e=>{e.preventDefault();commit();made();const s=(msg?T.share1:T.share0)+'.\n'+url();
+  if(navigator.share){try{await navigator.share({text:s});ui.show(false);}catch(x){if(x.name!=='AbortError')copy(s,T.copiedAll);}}else copy(s,T.copiedAll);};
 /* Музика вмикається з першого дотику: раніше браузери звук не пускають. Хто вимкнув, тому більше не грає */
 const keep=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
 const lamp=()=>{$('#music').setAttribute('aria-pressed',music.on);document.body.classList.toggle('quiet',keep('kulia-sound')==='0');},WAKE=['touchend','click','keydown'];
