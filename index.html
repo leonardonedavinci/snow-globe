@@ -30,6 +30,12 @@ button:active{transform:scale(.97)}
 .ico{flex:none;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .ico[aria-pressed=true]{background:#fff;color:var(--ink)}
 .ico svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#own{position:relative;overflow:hidden;box-shadow:0 0 26px rgba(255,190,110,.32)}
+#own::after{content:"";position:absolute;inset:0 auto 0 0;width:46%;background:linear-gradient(100deg,transparent,rgba(255,186,92,.55),transparent);transform:translateX(-130%);animation:sheen 6.5s 3s ease-in-out infinite}@keyframes sheen{0%{transform:translateX(-130%)}22%,100%{transform:translateX(330%)}}
+#music{position:relative}#music[aria-pressed=false]::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2px rgba(255,214,150,.75);opacity:0;animation:ring 3.6s 2.4s ease-out infinite}@keyframes ring{0%{transform:scale(1);opacity:.85}45%,100%{transform:scale(1.42);opacity:0}}
+#music[aria-pressed=true] svg{animation:sway 2.2s ease-in-out infinite}@keyframes sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg) translateY(-1px)}}
+.quiet #music::after,.tried #own::after{animation:none!important}
+@media (prefers-reduced-motion:reduce){#own::after,#music::after,#music svg{animation:none!important}}
 #hint{position:fixed;left:24px;right:24px;bottom:calc(92px + env(safe-area-inset-bottom));text-align:center;font-weight:600;color:rgba(255,255,255,.86);text-shadow:0 1px 10px #000;opacity:0;transition:opacity .6s;pointer-events:none;text-wrap:balance}
 .ready #hint{opacity:1;transition-delay:1.4s}.used #hint,.open #hint{opacity:0;transition-delay:0s}
 #sheet,#clip{position:fixed;left:50%;bottom:var(--kb);width:min(100%,460px);transform:translate(-50%,105%);background:#fff;color:var(--ink);border-radius:28px 28px 0 0;padding:24px 24px calc(20px + env(safe-area-inset-bottom));transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s;visibility:hidden}
@@ -865,7 +871,7 @@ let deb=0;
 for(const id of ['#t','#m'])$(id).addEventListener('input',()=>{dirty=true;if(id==='#t')engrave(clean($('#t').value)||DEF);clearTimeout(deb);deb=setTimeout(commit,900);});
 function commit(){clearTimeout(deb);if(!dirty)return;dirty=false;got=false;const t=clean($('#t').value),m=cleanM($('#m').value);if(t===text&&m===msg)return;
   const same=setText(t,m);history.replaceState(null,'',toHash(t,m)||location.pathname+location.search);if(same)shake(.85);}      // інше послання: одразу показати, як воно виглядає
-$('#own').onclick=()=>{ui.show(true);};$('#close').onclick=()=>{commit();ui.show(false);};
+$('#own').onclick=()=>{document.body.classList.add('tried');ui.show(true);};$('#close').onclick=()=>{commit();ui.show(false);};
 document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{dirty=true;$('#m').value=b.textContent;commit();});
 function speak(){                                                 // підставити всі написи поточною мовою
   document.documentElement.lang=lang;document.title=T.title;
@@ -891,10 +897,13 @@ $('#form').onsubmit=async e=>{e.preventDefault();commit();made();
   if(navigator.share){try{await navigator.share({title:T.title,text:msg?T.share1:T.share0,url:url()});ui.show(false);}catch(x){if(x.name!=='AbortError')copy();}}else copy();};
 /* Музика вмикається з першого дотику: раніше браузери звук не пускають. Хто вимкнув, тому більше не грає */
 const keep=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
-const lamp=()=>$('#music').setAttribute('aria-pressed',music.on),WAKE=['touchend','click','keydown'];
+const lamp=()=>{$('#music').setAttribute('aria-pressed',music.on);document.body.classList.toggle('quiet',keep('kulia-sound')==='0');},WAKE=['touchend','click','keydown'];
 $('#music').onclick=()=>{const on=!music.on;try{on?music.start():music.stop();}catch(e){toast(T.nosound);return;}keep('kulia-sound',on?'1':'0');lamp();};
 function first(e){if(rec.on)return;if(keep('kulia-sound')==='0'){hush();return;}if(e.target.closest&&e.target.closest('#music,#top'))return;
   try{if(!music.on)music.start();else if(music.ac.state!=='running')music.ac.resume();lamp();setTimeout(()=>{if(music.ac.state==='running')hush();},300);}catch(x){hush();}}
+// деякі браузери пускають звук одразу (наприклад, якщо людина часто вмикає його на сайті), тож спершу пробуємо
+lamp();                                                           // хто сам вимкнув музику, того кнопка більше не кличе
+function early(){if(FILM||music.on||document.hidden||keep('kulia-sound')==='0')return;music.wake();setTimeout(()=>{if(music.ac&&music.ac.state==='running'&&!music.on&&!document.hidden){try{music.start();lamp();hush();}catch(e){}}},250);}
 const hush=()=>WAKE.forEach(k=>removeEventListener(k,first,true));WAKE.forEach(k=>addEventListener(k,first,true));
 document.addEventListener('visibilitychange',()=>{if(!music.on)return;if(document.hidden)music.ac.suspend();else if(!document.body.classList.contains('clip'))music.ac.resume();});   // згорнули сторінку, і стало тихо
 /* ---------- Куля в руці ----------
@@ -984,7 +993,7 @@ function flat(){                                                  // без 3D �
   cv.addEventListener('webglcontextlost',()=>setTimeout(()=>location.reload(),400));
   pose();Mp=M.slice();{const [t,m]=fromHash();got=!!(t||m)&&!mine.has(toHash(t,m));setText(t,m,FILM);}layout(1);
   stirs.push({c:[0,0,0],a:[0,5,0],p:[0,.6,0],k:1.2,f:1.6,t:.5});
-  document.body.classList.add('ready');
+  document.body.classList.add('ready');early();
   if(FILM){uIn=1;window.kulia={mo,moved,tilted,mark,view,step,shake,render,layout,P,setText,music,flakesUp:()=>FN-rest.reduce((a,b)=>a+b,0),set uIn(x){uIn=x;},say:()=>say&&say.t,state:()=>({text,msg,n:phrase.n,V:cur.V,cells:cells.length})};window.READY=1;}
   else requestAnimationFrame(t=>{prev=t;loop(t);});
 })();
