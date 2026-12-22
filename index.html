@@ -45,8 +45,8 @@ button:active{transform:scale(.97)}
 #send,.cta{width:100%;height:56px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:17px}
 #copy,#film2{height:44px;padding:0 10px;font-size:15px;font-weight:600;color:var(--mute);border-radius:999px}
 .two{display:flex;justify-content:center;gap:4px;margin-top:4px}
-#foot{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom);display:flex;justify-content:center;gap:2px;font-size:13px;font-weight:600;opacity:0;transition:opacity .6s}.ready #foot{opacity:1}
-#foot a{color:rgba(255,255,255,.66);text-decoration:none;padding:12px 9px;text-shadow:0 1px 6px #000}#foot a:hover{color:#fff}.open #foot,.rec #foot,.clip #foot,.nogl #foot{display:none}
+#foot{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom);display:flex;flex-wrap:wrap;justify-content:center;font-size:12.5px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .6s}.ready #foot{opacity:1}
+#foot a{color:rgba(255,255,255,.66);text-decoration:none;padding:12px 8px;text-shadow:0 1px 6px #000}#foot a:hover{color:#fff}.open #foot,.rec #foot,.clip #foot,.nogl #foot{display:none}
 #clip{bottom:0;text-align:center}#clip h1{text-align:left}#cv{display:block;height:min(46vh,430px);aspect-ratio:9/16;margin:14px auto 16px;border-radius:20px;background:#000}
 .cta2{display:block;color:var(--ink);font-weight:700;font-size:16px;text-decoration:none;padding:12px;margin-top:4px;border-radius:999px}.cta[hidden]+.cta2{background:var(--ink);color:#fff;height:56px;line-height:32px;margin:0}
 .clip #bar,.clip #hint,.rec #bar,.rec #hint{opacity:0!important;visibility:hidden}.rec #gl{object-fit:cover;pointer-events:none}
@@ -73,7 +73,7 @@ button:active{transform:scale(.97)}
   <button id="own">Сховати послання</button>
   <button class="ico" id="film" aria-label="Зняти відео для сторіс"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="3"/><path d="M15.5 11l5-3v8l-5-3"/></svg></button>
 </nav>
-<div id="foot"><a id="tg" target="_blank" rel="noopener" hidden>Капібаріус у Telegram</a><a id="ch" href="https://www.threads.com/@leonardonedavinci" target="_blank" rel="noopener">@leonardonedavinci у Threads</a></div>
+<div id="foot"><a id="tg" target="_blank" rel="noopener" hidden>Капібаріус: про ШІ просто</a><a id="ch" href="https://www.threads.com/@leonardonedavinci" target="_blank" rel="noopener" aria-label="leonardonedavinci у Threads">@leonardonedavinci</a></div>
 <section id="sheet" role="dialog" aria-labelledby="h" inert>
   <h1 id="h">Сховай слова в снігу</h1>
   <button id="close" aria-label="Закрити"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
@@ -876,7 +876,7 @@ addEventListener('hashchange',()=>{const [t,m]=fromHash();if(t!==text||m!==msg){
 if(window.visualViewport){const f=()=>{ui.kb=Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop);document.documentElement.style.setProperty('--kb',ui.kb+'px');};visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f);}
 
 /* ---------- Відео для сторіс: 9:16, з музикою й підписом ---------- */
-const TG='';                                                      // адреса телеграм-каналу; доки порожня, посилання сховане
+const TG='https://t.me/capybarius';                               // адреса телеграм-каналу; порожня ховає посилання
 if(TG){$('#tg').href=TG;$('#tg').hidden=false;$('#tg').onclick=()=>{count('telegram');};}
 $('#ch').onclick=()=>{count('threads');};
 const TYPES=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
