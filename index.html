@@ -35,7 +35,6 @@ button:active{transform:scale(.97)}
 #music[aria-pressed=true] svg{animation:sway 2.2s ease-in-out infinite}@keyframes sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg) translateY(-1px)}}
 .quiet #music::after,.tried #own::after{animation:none!important}
 @media (prefers-reduced-motion:reduce){#own::after,#music::after,#music svg{animation:none!important}}
-#sheet input[aria-invalid=true]{box-shadow:0 0 0 2px #e0483d}
 #hint{position:fixed;left:24px;right:24px;bottom:calc(92px + env(safe-area-inset-bottom));text-align:center;font-weight:600;color:rgba(255,255,255,.86);text-shadow:0 1px 10px #000;opacity:0;transition:opacity .6s;pointer-events:none;text-wrap:balance}
 .ready #hint{opacity:1;transition-delay:1.4s}.used #hint,.open #hint{opacity:0;transition-delay:0s}
 #sheet,#clip{position:fixed;left:50%;bottom:var(--kb);width:min(100%,460px);transform:translate(-50%,105%);background:#fff;color:var(--ink);border-radius:28px 28px 0 0;padding:24px 24px calc(20px + env(safe-area-inset-bottom));transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s;visibility:hidden}
@@ -47,6 +46,10 @@ button:active{transform:scale(.97)}
 #sheet label{display:block;font-size:16px;line-height:1.3;font-weight:750;color:var(--ink);margin:14px 0 6px 2px}@media (max-width:359px){#sheet label{font-size:14.5px}}
 #t,#m{width:100%;height:50px;border-radius:16px;background:var(--field);padding:0 18px;font-size:17px;font-weight:600;color:var(--ink);outline-offset:0}
 #t::placeholder,#m::placeholder{color:#8E8E93;font-weight:500}
+#sheet input:focus-visible{outline:2px solid var(--ink)}
+#sheet input[aria-invalid=true]{outline:3px solid #D92D20;background:#FEECEB}#sheet small{display:none;color:#C4261A;font-size:14px;font-weight:700;margin:7px 0 0 2px}#sheet input[aria-invalid=true]+small{display:block}
+#go{position:relative}#menu{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:2;background:#fff;border-radius:20px;padding:8px;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 12px 40px rgba(0,0,0,.28);animation:pop .16s ease-out}#menu[hidden]{display:none}@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+#menu>*{display:flex;align-items:center;width:100%;height:50px;padding:0 16px;border-radius:13px;font-size:17px;font-weight:650;color:var(--ink);text-decoration:none;text-align:left}#menu>:hover{background:var(--field)}#menu>:focus-visible{outline-offset:-2px;outline:2px solid var(--ink)}
 .chips{display:flex;gap:8px;margin:12px -24px 16px;padding:0 24px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;height:44px;padding:0 16px;border-radius:14px;box-shadow:inset 0 0 0 1.5px #E0E0E5;font-size:15px;font-weight:600}
 #send,.cta{width:100%;height:56px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:17px}
@@ -98,11 +101,12 @@ button:active{transform:scale(.97)}
   <p data-i="p"></p>
   <form id="form">
     <label for="t" data-i="base"></label>
-    <input id="t" maxlength="28" autocomplete="off" enterkeyhint="next">
+    <input id="t" maxlength="28" autocomplete="off" enterkeyhint="next" aria-describedby="te"><small id="te" data-i="need"></small>
     <label for="m" data-i="insnow"></label>
-    <input id="m" maxlength="36" autocomplete="off" enterkeyhint="done">
+    <input id="m" maxlength="36" autocomplete="off" enterkeyhint="done" aria-describedby="me"><small id="me" data-i="need"></small>
     <div class="chips"><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button></div>
-    <button id="send" type="button" data-i="send"></button>
+    <div id="go"><div id="menu" hidden><button id="cp" type="button"></button><a id="sg" target="_blank" rel="noopener">Telegram</a><a id="sw" target="_blank" rel="noopener">WhatsApp</a></div>
+    <button id="send" type="button" aria-expanded="false" data-i="send"></button></div>
   </form>
 </section>
 <section id="clip" role="dialog" aria-labelledby="ct" inert>
@@ -525,7 +529,7 @@ uk:{def:'Веселих свят!',snow:'З Різдвом!',title:'Сніжна
   chips:['Дякую, що ти є','Обіймаю','Веселих свят!','З Різдвом!'],send:'Надіслати другові ›',ready:'Відео готове',post:'Викласти ›',down:'Завантажити',recing:'Знімаю відео',load:'Будую село…',
   no:'Цей браузер не показує 3D, тому снігу тут немає. Відкрий посилання в Chrome або Safari.',
   hid:'У снігу сховане послання. ',click:'Клацни по кулі',shake:'Струсни телефон',tap:'Торкнись кулі',tilt:'Тепер нахиляй і труси телефон',
-  copiedAll:'Скопійовано. Встав у чат',both:'Заповни обидва поля',one:'Заповни й це поле',copyMe:'Скопіюй посилання:',
+  copy:'Скопіювати посилання',copied:'Скопійовано ✓',need:'Заповни це поле',copyMe:'Скопіюй посилання:',
   nosound:'Звук тут не працює',norec:'Цей браузер не вміє знімати відео',norec2:'Не вдалося почати запис',recbad:'Відео не записалося, спробуй ще раз',useDown:'Скористайся кнопкою «Завантажити»',inChrome:'Відкрий сайт у Chrome, щоб зберегти відео',
   mark:'Напиши своє послання снігом',stats:['Людей','Куль','Читали','Відео']},
 en:{def:'Happy Holidays!',snow:'Merry Christmas!',title:'Snow Globe',other:'UA',to:'Перемкнути на українську',
@@ -534,7 +538,7 @@ en:{def:'Happy Holidays!',snow:'Merry Christmas!',title:'Snow Globe',other:'UA',
   chips:['Thank you for being you','Sending hugs','Happy Holidays!','Merry Christmas!'],send:'Send to a friend ›',ready:'Your video is ready',post:'Share ›',down:'Download',recing:'Recording video',load:'Building the village…',
   no:'This browser can’t show 3D, so there is no snow here. Open the link in Chrome or Safari.',
   hid:'There’s a message hidden in the snow. ',click:'Click the globe',shake:'Shake your phone',tap:'Tap the globe',tilt:'Now tilt and shake your phone',
-  copiedAll:'Copied. Paste it in a chat',both:'Fill in both fields',one:'Fill in this one too',copyMe:'Copy the link:',
+  copy:'Copy link',copied:'Copied ✓',need:'Fill in this field',copyMe:'Copy the link:',
   nosound:'Sound doesn’t work here',norec:'This browser can’t record video',norec2:'Couldn’t start recording',recbad:'The video didn’t record, try again',useDown:'Use the Download button',inChrome:'Open the site in Chrome to save the video',
   mark:'Write your message in the snow',stats:['People','Globes','Read','Videos']}};
 const guess=()=>{for(const l of navigator.languages||[navigator.language||'']){const k=l.slice(0,2).toLowerCase();if(k==='en')return 'en';if(k==='uk'||k==='ru')return 'uk';}return 'en';};
@@ -861,7 +865,7 @@ async function boot(){
 let text='',msg='',dirty=false,got=false,typed=false;                         // got: кулю отримали за посиланням
 const ui={open:false,sheet:$('#sheet'),
   space(){const s=this.sheet;return this.open?s.offsetHeight+this.kb+8:cv.clientHeight>cv.clientWidth?cv.clientHeight*.115:84;},kb:0,
-  show(v){if(!v&&this.open){commit();made();}this.open=v;document.body.classList.toggle('open',v);this.sheet.inert=!v;if(v){dirty=false;for(const k of ['#t','#m'])$(k).removeAttribute('aria-invalid');$('#t').value=typed?text:'';$('#m').value=typed?msg:'';(!typed||!text?$('#t'):$('#m')).focus({preventScroll:true});}else document.activeElement.blur();}};
+  show(v){menu(false);if(!v&&this.open){commit();made();}this.open=v;document.body.classList.toggle('open',v);this.sheet.inert=!v;if(v){dirty=false;for(const k of ['#t','#m'])$(k).removeAttribute('aria-invalid');$('#t').value=typed?text:'';$('#m').value=typed?msg:'';(!typed||!text?$('#t'):$('#m')).focus({preventScroll:true});}else document.activeElement.blur();}};
 const url=()=>location.origin+location.pathname.replace(/index\.html$/,'')+(lang==='en'?'en/':'')+toHash(text,msg);      // en/ потрібна лише для англійської картки в чаті
 function setText(t,m='',now){t=clean(t);m=cleanM(m);const same=t===text&&cur;text=t;msg=m;engrave(t||DEF);compose(m||t||T.snow);if(!same||now)plant(t||DEF,now);
   document.title=(t?t+' · ':'')+T.title;$('#own').textContent=got?T.reply:T.own;hint();return same;}
@@ -885,7 +889,7 @@ const HOST='leonardonedavinci.github.io',LIVE=location.hostname===HOST;
 const count=(k,op='hit')=>LIVE?fetch(`https://abacus.jasoncameron.dev/${op}/${HOST}/snow-globe-2-${k}`,{cache:'no-store',keepalive:true,referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():r.status===404?{value:0}:{value:null}).then(j=>j.value).catch(()=>null):Promise.resolve(null);
 // свої кулі пам'ятає лише цей телефон: щоб не рахувати двічі й не плутати власну кулю з отриманою
 // браузер до десяти хвилин тримає стару сторінку: якщо вийшла нова, один раз оновити її самим
-const VER='1a314cae';async function fresh(){try{const v=(await(await fetch('ver.txt',{cache:'no-store'})).text()).trim();
+const VER='ea01afbf';async function fresh(){try{const v=(await(await fetch('ver.txt',{cache:'no-store'})).text()).trim();
   if(!/^[0-9a-f]{8}$/.test(v)||v===VER||sessionStorage.getItem('kulia-ver')===v)return;sessionStorage.setItem('kulia-ver',v);
   await fetch(location.pathname+location.search,{cache:'reload'});if(!ui.open&&!typed&&!rec.on)location.reload();}catch(e){}}
 if(location.protocol==='https:'||Q.has('fresh'))fresh();
@@ -895,15 +899,20 @@ function made(){const h=toHash(text,msg);if(got||!h||mine.has(h))return;mine.add
   try{if(!localStorage.getItem('kulia-2')){localStorage.setItem('kulia-2','1');count('people');}}catch(e){}}
 async function stats(){const [p,m,r,v,c,g]=await Promise.all(['people','made','read','video','threads','telegram'].map(k=>count(k,'get'))),f=x=>x===null?'?':x.toLocaleString(lang),[a,b,d,e]=T.stats;
   $('#stats').textContent=`${a} ${f(p)} · ${b} ${f(m)} · ${d} ${f(r)} · ${e} ${f(v)} · Threads ${f(c)} · TG ${f(g)}`;document.body.classList.add('stats');}
-async function copy(s,ok){try{await navigator.clipboard.writeText(s);toast(ok);}catch(e){prompt(T.copyMe,s);}}
 // обидва поля обов'язкові; беремо завжди те, що зараз у полях, тому у відповідь не потраплять чужі слова
 function take(){const e=['#t','#m'].map(k=>$(k)).filter(x=>{const no=!clean(x.value);x.setAttribute('aria-invalid',no);return no;});
-  if(e.length){e[0].focus();toast(e.length>1?T.both:T.one);return false;}dirty=true;commit();made();return true;}
-async function send(){if(!take())return;const s=url();
-  if(!navigator.share||!matchMedia('(pointer:coarse)').matches)return copy(s,T.copiedAll);   // на комп'ютері меню «Поділитися» незвичне, там просто копіюємо
-  let ok=false,q;try{q=navigator.share({url:s});}catch(e){q=Promise.reject(e);}
-  try{navigator.clipboard.writeText(s).then(()=>{ok=true;},()=>{});}catch(e){}               // копія про запас, якщо меню закрили
-  try{await q;ui.show(false);}catch(x){if(ok)toast(T.copiedAll);else if(x.name!=='AbortError')copy(s,T.copiedAll);}}
+  if(e.length){if(fine)e[0].focus();return false;}dirty=true;commit();made();return true;}
+// на телефоні працює системне меню «Поділитися», на комп'ютері й у браузерах без нього — наше. У буфер пишемо лише з кнопки «Скопіювати»: інакше браузер питає дозволу
+function menu(on){const m=$('#menu');if(!on===m.hidden)return;m.hidden=!on;$('#send').setAttribute('aria-expanded',on);if(!on)return;
+  const e=encodeURIComponent(url());$('#cp').textContent=T.copy;$('#sg').href='https://t.me/share/url?url='+e;$('#sw').href='https://wa.me/?text='+e;$('#cp').focus({preventScroll:true});}
+async function send(){if(!$('#menu').hidden){menu(false);return;}if(!take())return;
+  if(!navigator.share||!matchMedia('(pointer:coarse)').matches)return menu(true);
+  try{await navigator.share({url:url()});ui.show(false);}catch(x){if(x.name!=='AbortError')menu(true);}}
+$('#cp').onclick=async()=>{const s=url();let ok=false;try{await navigator.clipboard.writeText(s);ok=true;}catch(e){
+    const a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;top:0;opacity:0';$('#go').append(a);a.select();try{ok=document.execCommand('copy');}catch(x){}a.remove();}
+  if(!ok){prompt(T.copyMe,s);return;}$('#cp').textContent=T.copied;setTimeout(()=>menu(false),1300);};
+$('#sg').onclick=$('#sw').onclick=()=>setTimeout(()=>menu(false),0);
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#go'))menu(false);});
 $('#send').onclick=send;$('#form').onsubmit=e=>e.preventDefault();
 // «Далі» веде до другого поля, а не відправляє недописане; «Готово» на телефоні ховає клавіатуру
 $('#t').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#m').focus();}};
@@ -948,7 +957,7 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,
 const up=e=>{if(!drag)return;const tap=drag.d<9;if(performance.now()-(drag.w||0)>90)P.vyaw=0;drag=null;tapped=tap&&e.type==='pointerup';};
 cv.addEventListener('click',()=>{if(tapped&&!ui.open&&!rec.on){tapped=false;ask().then(()=>poke(.9));}});     // саме click: на pointerup iPhone дозволу не питає
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.body.classList.contains('clip'))$('#cx').click();else if(ui.open){ui.show(false);$('#own').focus();}}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#menu').hidden){menu(false);$('#send').focus();return;}if(e.key==='Escape'){if(document.body.classList.contains('clip'))$('#cx').click();else if(ui.open){ui.show(false);$('#own').focus();}}
   if(ui.open||e.target.closest('button'))return;if(e.key===' '){e.preventDefault();poke(1);}if(e.key==='ArrowLeft')P.vyaw-=1.6;if(e.key==='ArrowRight')P.vyaw+=1.6;});
 addEventListener('hashchange',()=>{const [t,m]=fromHash();if(t!==text||m!==msg){got=!!(t||m)&&!mine.has(toHash(t,m));typed=read=shown=false;calm=0;document.body.classList.remove('used','reply');setText(t,m);}});
 if(window.visualViewport){const f=()=>{ui.kb=Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop);document.documentElement.style.setProperty('--kb',ui.kb+'px');};visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f);}
