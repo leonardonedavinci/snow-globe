@@ -11,7 +11,6 @@
 <meta property="og:image" content="https://leonardonedavinci.github.io/snow-globe/preview.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <link rel="alternate" hreflang="en" href="https://leonardonedavinci.github.io/snow-globe/en/">
-<meta property="og:url" content="https://leonardonedavinci.github.io/snow-globe/">
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='7' y='23' width='18' height='6' rx='2' fill='%237a3a1c'/%3E%3Ccircle cx='16' cy='14' r='11' fill='%23264a78'/%3E%3Cpath d='M6 18a11 11 0 0 0 20 0q-10-5-20 0' fill='%23eef4ff'/%3E%3Cpath d='M16 7l5 9H11z' fill='%233DB544'/%3E%3C/svg%3E">
 <style>
@@ -104,7 +103,7 @@ button:active{transform:scale(.97)}
     <label for="m" data-i="insnow"></label>
     <input id="m" maxlength="36" autocomplete="off" enterkeyhint="done">
     <div class="chips"><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button></div>
-    <button id="send" data-i="send"></button>
+    <button id="send" type="button" data-i="send"></button>
   </form>
   <div class="two"><button id="film2" type="button" data-i="film"></button><button id="copy" type="button" data-i="copy"></button></div>
 </section>
@@ -524,7 +523,7 @@ const cv=$('#gl'),gl=cv.getContext('webgl2',{alpha:false,antialias:false,depth:f
 const I18N={
 uk:{def:'Веселих свят!',snow:'З Різдвом!',title:'Сніжна куля',other:'EN',to:'Switch to English',
   canvas:'Сніжна куля з українським селом. Пробіл струшує кулю, стрілки обертають.',nav:'Керування',musicA:'Музична скринька',filmA:'Зняти відео для сторіс',closeA:'Закрити',
-  own:'Написати послання',reply:'Відповісти кулею',h:'Напиши снігом',p:'Друг торкнеться кулі, і сніжинки складуться в послання.',base:'На підставці',insnow:'У снігу',
+  own:'Написати послання',reply:'Відповісти кулею',h:'Напиши снігом',p:'Друг торкнеться кулі, і сніжинки складуться в послання.',base:'На підставці',insnow:'У снігу, коли друг торкнеться кулі',
   chips:['Дякую, що ти є','Обіймаю','Веселих свят!','З Різдвом!'],send:'Надіслати другові ›',film:'Відео для сторіс',copy:'Скопіювати посилання',ready:'Відео готове',post:'Викласти ›',down:'Завантажити',recing:'Знімаю відео',load:'Будую село…',
   no:'Цей браузер не показує 3D, тому снігу тут немає. Відкрий посилання в Chrome або Safari.',
   hid:'У снігу сховане послання. ',click:'Клацни по кулі',shake:'Струсни телефон',tap:'Торкнись кулі',tilt:'Тепер нахиляй і труси телефон',
@@ -533,7 +532,7 @@ uk:{def:'Веселих свят!',snow:'З Різдвом!',title:'Сніжна
   mark:'Напиши своє послання снігом',stats:['Людей','Куль','Читали','Відео']},
 en:{def:'Happy Holidays!',snow:'Merry Christmas!',title:'Snow Globe',other:'UA',to:'Перемкнути на українську',
   canvas:'A snow globe with a Ukrainian village inside. Space shakes it, arrow keys turn it.',nav:'Controls',musicA:'Music box',filmA:'Record a video for Stories',closeA:'Close',
-  own:'Write a message',reply:'Reply with a globe',h:'Write in the snow',p:'Your friend taps the globe and the snowflakes spell out your message.',base:'On the base',insnow:'In the snow',
+  own:'Write a message',reply:'Reply with a globe',h:'Write in the snow',p:'Your friend taps the globe and the snowflakes spell out your message.',base:'On the base',insnow:'In the snow, after a tap on the globe',
   chips:['Thank you for being you','Sending hugs','Happy Holidays!','Merry Christmas!'],send:'Send to a friend ›',film:'Video for Stories',copy:'Copy link',ready:'Your video is ready',post:'Share ›',down:'Download',recing:'Recording video',load:'Building the village…',
   no:'This browser can’t show 3D, so there is no snow here. Open the link in Chrome or Safari.',
   hid:'There’s a message hidden in the snow. ',click:'Click the globe',shake:'Shake your phone',tap:'Tap the globe',tilt:'Now tilt and shake your phone',
@@ -559,7 +558,9 @@ const clean=(t,n=28)=>[...t.replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g
 const LM=36,cleanM=t=>clean(t,LM);
 // короткі адреси для постів; п'ять літер не може дати жодна закодована куля, тож плутанини не буде
 const SHORT={druzi:['Моїм підписникам','Дякую, що ви тут']};
-const fromHash=()=>{const k=location.hash.slice(1).toLowerCase();if(SHORT[k])return SHORT[k];const [a,b]=location.hash.replace(/^#/,'').split('/');return[a?clean(dec(a)):'',b?cleanM(dec(b)):''];};
+// програми інколи псують адресу: кодують знаки або чіпляють до неї крапку чи дужку, тому спершу чистимо
+const tidy=h=>{h=h.replace(/^#/,'');try{h=decodeURIComponent(h);}catch(e){}return h.replace(/^[^\w\/~-]+|[\s?&].*$/g,'').replace(/[^\w~]+$/,'');};
+const fromHash=()=>{const h=tidy(location.hash);if(SHORT[h.toLowerCase()])return SHORT[h.toLowerCase()];const [a,b]=h.split('/');return[a?clean(dec(a)):'',b?cleanM(dec(b)):''];};
 const toHash=(t,m)=>t||m?'#'+(t?enc(t):'')+(m?'/'+enc(m):''):'';
 
 /* ---------- Випадковість, що росте з імені ---------- */
@@ -866,7 +867,7 @@ const ui={open:false,sheet:$('#sheet'),
 const url=()=>location.origin+location.pathname.replace(/index\.html$/,'')+(lang==='en'?'en/':'')+toHash(text,msg);      // en/ потрібна лише для англійської картки в чаті
 function setText(t,m='',now){t=clean(t);m=cleanM(m);const same=t===text&&cur;text=t;msg=m;engrave(t||DEF);compose(m||t||T.snow);if(!same||now)plant(t||DEF,now);
   document.title=(t?t+' · ':'')+T.title;$('#own').textContent=got?T.reply:T.own;hint();return same;}
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200);}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200);}
 let deb=0;
 for(const id of ['#t','#m'])$(id).addEventListener('input',()=>{dirty=true;if(id==='#t')engrave(clean($('#t').value)||DEF);clearTimeout(deb);deb=setTimeout(commit,900);});
 function commit(){clearTimeout(deb);if(!dirty)return;dirty=false;got=false;const t=clean($('#t').value),m=cleanM($('#m').value);if(t===text&&m===msg)return;
@@ -892,13 +893,19 @@ function made(){const h=toHash(text,msg);if(got||!h||mine.has(h))return;mine.add
 async function stats(){const [p,m,r,v,c,g]=await Promise.all(['people','made','read','video','threads','telegram'].map(k=>count(k,'get'))),f=x=>x===null?'?':x.toLocaleString(lang),[a,b,d,e]=T.stats;
   $('#stats').textContent=`${a} ${f(p)} · ${b} ${f(m)} · ${d} ${f(r)} · ${e} ${f(v)} · Threads ${f(c)} · TG ${f(g)}`;document.body.classList.add('stats');}
 async function copy(s,ok){try{await navigator.clipboard.writeText(s);toast(ok);}catch(e){prompt(T.copyMe,s);}}
-$('#copy').onclick=()=>{commit();made();copy(url(),T.copied);};
-// посилання їде всередині тексту: якщо дати його окремо, частина програм бере лише адресу, а слова губить
-$('#form').onsubmit=async e=>{e.preventDefault();commit();made();const s=(msg?T.share1:T.share0)+'.\n'+url();
-  // меню «Поділитися» лише на телефоні: на комп'ютері воно незвичне, там просто копіюємо. Копія є завжди, навіть якщо меню закрили
-  if(!navigator.share||!matchMedia('(pointer:coarse)').matches)return copy(s,T.copiedAll);
-  let ok=false;try{navigator.clipboard.writeText(s).then(()=>{ok=true;},()=>{});}catch(e){}
-  try{await navigator.share({text:s});ui.show(false);}catch(x){if(ok)toast(T.copiedAll);else if(x.name!=='AbortError')copy(s,T.copiedAll);}};
+// перед відправкою завжди беремо те, що зараз у полях: інакше відповідь на отриману кулю пішла б із чужими словами
+function take(){if(ui.open)dirty=true;commit();made();}
+$('#copy').onclick=()=>{take();copy(url(),T.copied);};
+// перший рядок повідомлення пише сама людина, а посилання їде всередині тексту: окремо частина програм бере лише адресу
+async function send(){take();const s=(text?text+'\n':'')+(msg?T.share1:T.share0)+'.\n'+url();
+  if(!navigator.share||!matchMedia('(pointer:coarse)').matches)return copy(s,T.copiedAll);   // на комп'ютері меню «Поділитися» незвичне, там просто копіюємо
+  let ok=false,q;try{q=navigator.share({text:s});}catch(e){q=Promise.reject(e);}
+  try{navigator.clipboard.writeText(s).then(()=>{ok=true;},()=>{});}catch(e){}               // копія про запас, якщо меню закрили
+  try{await q;ui.show(false);}catch(x){if(ok)toast(T.copiedAll);else if(x.name!=='AbortError')copy(s,T.copiedAll);}}
+$('#send').onclick=send;$('#form').onsubmit=e=>e.preventDefault();
+// «Далі» веде до другого поля, а не відправляє недописане; «Готово» на телефоні ховає клавіатуру
+$('#t').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#m').focus();}};
+$('#m').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(fine)send();else{commit();$('#m').blur();}}};
 /* Музика вмикається з першого дотику: раніше браузери звук не пускають. Хто вимкнув, тому більше не грає */
 const keep=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
 const lamp=()=>{$('#music').setAttribute('aria-pressed',music.on);document.body.classList.toggle('quiet',keep('kulia-sound')==='0');},WAKE=['touchend','click','keydown'];
@@ -941,7 +948,7 @@ cv.addEventListener('click',()=>{if(tapped&&!ui.open&&!rec.on){tapped=false;ask(
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.body.classList.contains('clip'))$('#cx').click();else if(ui.open){ui.show(false);$('#own').focus();}}
   if(ui.open||e.target.closest('button'))return;if(e.key===' '){e.preventDefault();poke(1);}if(e.key==='ArrowLeft')P.vyaw-=1.6;if(e.key==='ArrowRight')P.vyaw+=1.6;});
-addEventListener('hashchange',()=>{const [t,m]=fromHash();if(t!==text||m!==msg){got=!!(t||m)&&!mine.has(toHash(t,m));setText(t,m);}});
+addEventListener('hashchange',()=>{const [t,m]=fromHash();if(t!==text||m!==msg){got=!!(t||m)&&!mine.has(toHash(t,m));read=shown=false;calm=0;document.body.classList.remove('used','reply');setText(t,m);}});
 if(window.visualViewport){const f=()=>{ui.kb=Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop);document.documentElement.style.setProperty('--kb',ui.kb+'px');};visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f);}
 
 /* ---------- Відео для сторіс: 9:16, з музикою й підписом ---------- */
@@ -975,10 +982,10 @@ function frame(dt){                                               // один к
 $('#cs').onclick=async()=>{try{await navigator.share({files:[clipFile]});}catch(e){if(e.name!=='AbortError')toast(T.useDown);}};
 $('#dl').onclick=e=>{if(/; wv\)/.test(navigator.userAgent)){e.preventDefault();toast(T.inChrome);}};   // вбудований браузер Android не зберігає такі файли
 $('#cx').onclick=()=>{document.body.classList.remove('clip');$('#clip').inert=true;$('#cv').pause();if(music.on)music.ac.resume();};
-$('#film').onclick=()=>{music.wake();made();clip();};$('#film2').onclick=()=>{music.wake();commit();made();const go=()=>job?setTimeout(go,60):clip();go();};
+$('#film').onclick=()=>{music.wake();made();clip();};$('#film2').onclick=()=>{music.wake();take();const go=()=>job?setTimeout(go,60):clip();go();};
 
 /* ---------- Головний цикл ---------- */
-let prev=0,acc=0,fr=[],born=0;
+let prev=0,acc=0,fr=[],born=0,calm=0,shown=false;
 function tune(ms){fr.push(ms);if(fr.length<36)return;const m=fr.sort((a,b)=>a-b)[18];fr=[];
   if(m>21&&q>.34){q=Math.max(.34,q*(m>34?.70:.84));cap=q;}else if(m<17.9&&q*1.12<=cap)q*=1.12;}
 function loop(t){requestAnimationFrame(loop);const ms=Math.min(100,t-prev);prev=t;if(document.hidden)return;
@@ -986,10 +993,12 @@ function loop(t){requestAnimationFrame(loop);const ms=Math.min(100,t-prev);prev=
   acc=Math.min(acc+ms/1000,.05);while(acc>=1/60){step(1/60);acc-=1/60;if(rec.on)frame(1/60);}
   layout(rec.on?1:1-Math.exp(-ms/130));render();music.pump();
   if(rec.on){rec.x.drawImage(cv,0,0,rec.w,rec.h);mark(rec.x,rec.w,rec.h);$('#prog').style.transform=`scaleX(${Math.min(1,rec.t/rec.len)})`;if(rec.t>=rec.len&&rec.end){const e=rec.end;rec.end=null;e();}}
-  else if(!busy&&t-born>1200)tune(ms);}
+  else if(!busy&&t-born>1200)tune(ms);
+  if(got&&!read&&!shown&&!ui.open&&!rec.on&&!busy&&(calm+=ms)>7000){shown=true;poke(.8);}}      // друг не торкнувся кулі: послання покажеться саме
 function flat(){                                                  // без 3D послання все одно має дійти
   const [t,m]=fromHash();if(t||m){$('#nt').textContent=t;$('#nm').textContent=m||(t?T.snow:DEF);}document.body.classList.add('nogl');}
 (async()=>{
+  if(Q.has('v')){Q.delete('v');history.replaceState(null,'',location.pathname+(Q.size||[...Q].length?'?'+Q:'')+location.hash);}
   if(Q.has('stats')){history.replaceState(null,'',location.pathname+location.hash);stats();setInterval(()=>document.hidden||stats(),20000);}
   if(!gl){flat();return;}
   try{await boot();}catch(e){console.error(e);flat();return;}
