@@ -73,7 +73,7 @@ button:active{transform:scale(.97)}
   <button id="own">Сховати послання</button>
   <button class="ico" id="film" aria-label="Зняти відео для сторіс"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="3"/><path d="M15.5 11l5-3v8l-5-3"/></svg></button>
 </nav>
-<div id="foot"><a id="ch" href="https://www.threads.com/@leonardonedavinci" target="_blank" rel="noopener">@leonardonedavinci у Threads</a></div>
+<div id="foot"><a id="tg" target="_blank" rel="noopener" hidden>Капібаріус у Telegram</a><a id="ch" href="https://www.threads.com/@leonardonedavinci" target="_blank" rel="noopener">@leonardonedavinci у Threads</a></div>
 <section id="sheet" role="dialog" aria-labelledby="h" inert>
   <h1 id="h">Сховай слова в снігу</h1>
   <button id="close" aria-label="Закрити"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
@@ -834,8 +834,8 @@ const count=(k,op='hit')=>LIVE?fetch(`https://abacus.jasoncameron.dev/${op}/${HO
 const sent=new Set();let read=false;
 function made(){const h=toHash(text,msg);if(got||!h||sent.has(h))return;sent.add(h);count('made');
   try{if(!localStorage.getItem('kulia')){localStorage.setItem('kulia','1');count('people');}}catch(e){}}
-async function stats(){const [p,m,r,v,c]=await Promise.all(['people','made','read','video','threads'].map(k=>count(k,'get'))),f=x=>x===null?'?':x.toLocaleString('uk-UA');
-  $('#stats').textContent=`Людей ${f(p)} · Куль ${f(m)} · Прочитано ${f(r)} · Відео ${f(v)} · У Threads ${f(c)}`;document.body.classList.add('stats');}
+async function stats(){const [p,m,r,v,c,g]=await Promise.all(['people','made','read','video','threads','telegram'].map(k=>count(k,'get'))),f=x=>x===null?'?':x.toLocaleString('uk-UA');
+  $('#stats').textContent=`Людей ${f(p)} · Куль ${f(m)} · Прочитано ${f(r)} · Відео ${f(v)} · У Threads ${f(c)} · У Telegram ${f(g)}`;document.body.classList.add('stats');}
 async function copy(){commit();made();try{await navigator.clipboard.writeText(url());toast('Посилання скопійовано');}catch(e){prompt('Скопіюй посилання:',url());}}
 $('#copy').onclick=copy;
 $('#form').onsubmit=async e=>{e.preventDefault();commit();made();
@@ -876,11 +876,13 @@ addEventListener('hashchange',()=>{const [t,m]=fromHash();if(t!==text||m!==msg){
 if(window.visualViewport){const f=()=>{ui.kb=Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop);document.documentElement.style.setProperty('--kb',ui.kb+'px');};visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f);}
 
 /* ---------- Відео для сторіс: 9:16, з музикою й підписом ---------- */
+const TG='';                                                      // адреса телеграм-каналу; доки порожня, посилання сховане
+if(TG){$('#tg').href=TG;$('#tg').hidden=false;$('#tg').onclick=()=>{count('telegram');};}
 $('#ch').onclick=()=>{count('threads');};
 const TYPES=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
 function mark(x,W,H){x.textAlign='center';x.textBaseline='middle';x.shadowColor='rgba(0,0,0,.65)';x.shadowBlur=W*.018;
   const f=(w,z)=>x.font=`${w} ${W*z}px "SF Pro Rounded",ui-rounded,"Nunito","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif`;
-  f(800,.046);x.fillStyle='rgba(255,255,255,.95)';x.fillText('Сховай своє послання в снігу',W/2,H*.805);f(600,.036);x.fillStyle='rgba(255,255,255,.80)';x.fillText('leonardonedavinci.github.io/snow-globe',W/2,H*.841);x.shadowBlur=0;}
+  f(800,.046);x.fillStyle='rgba(255,255,255,.95)';x.fillText('Сховай своє послання в снігу',W/2,H*.805);f(700,.040);x.fillStyle='rgba(255,255,255,.86)';x.fillText('Threads: @leonardonedavinci',W/2,H*.843);x.shadowBlur=0;}
 let clipUrl='',clipFile=null;
 async function clip(){if(rec.on||!cur||job)return;const T=window.MediaRecorder&&cv.captureStream&&TYPES.find(t=>MediaRecorder.isTypeSupported(t));
   if(!T){toast('Цей браузер не вміє знімати відео');return;}
