@@ -526,7 +526,9 @@ const dec=s=>{try{const u=s[0]==='~',r=Uint8Array.from(atob((u?s.slice(1):s).rep
     return [...r].map(k=>k<128?String.fromCharCode(k):k<224?String.fromCharCode(k-128+0x400):k===224?'Ґ':k===225?'ґ':EXT[k-226]||'').join('');}catch(e){return '';}};
 const clean=(t,n=28)=>[...t.replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim()].slice(0,n).join('').trim();
 const LM=36,cleanM=t=>clean(t,LM);
-const fromHash=()=>{const [a,b]=location.hash.replace(/^#/,'').split('/');return[a?clean(dec(a)):'',b?cleanM(dec(b)):''];};
+// короткі адреси для постів; п'ять літер не може дати жодна закодована куля, тож плутанини не буде
+const SHORT={druzi:['Моїм підписникам','Дякую, що ви тут']};
+const fromHash=()=>{const k=location.hash.slice(1).toLowerCase();if(SHORT[k])return SHORT[k];const [a,b]=location.hash.replace(/^#/,'').split('/');return[a?clean(dec(a)):'',b?cleanM(dec(b)):''];};
 const toHash=(t,m)=>t||m?'#'+(t?enc(t):'')+(m?'/'+enc(m):''):'';
 
 /* ---------- Випадковість, що росте з імені ---------- */
