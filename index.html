@@ -831,7 +831,7 @@ async function boot(){
 let text='',msg='',dirty=false,got=false;                         // got: кулю отримали за посиланням
 const ui={open:false,sheet:$('#sheet'),
   space(){const s=this.sheet;return this.open?s.offsetHeight+this.kb+8:cv.clientHeight>cv.clientWidth?cv.clientHeight*.115:84;},kb:0,
-  show(v){this.open=v;document.body.classList.toggle('open',v);this.sheet.inert=!v;if(v){dirty=false;$('#t').value=got?'':text;$('#m').value=got?'':msg;(got||!text?$('#t'):$('#m')).focus({preventScroll:true});}else document.activeElement.blur();}};
+  show(v){if(!v&&this.open){commit();made();}this.open=v;document.body.classList.toggle('open',v);this.sheet.inert=!v;if(v){dirty=false;$('#t').value=got?'':text;$('#m').value=got?'':msg;(got||!text?$('#t'):$('#m')).focus({preventScroll:true});}else document.activeElement.blur();}};
 const url=()=>location.origin+location.pathname+toHash(text,msg);
 function setText(t,m='',now){t=clean(t);m=cleanM(m);const same=t===text&&cur;text=t;msg=m;engrave(t||DEF);compose(m||t||'З Різдвом!');if(!same||now)plant(t||DEF,now);
   document.title=(t?t+' · ':'')+'Сніжна куля';$('#own').textContent=got?'Відповісти кулею':'Сховати послання';hint();return same;}
@@ -845,8 +845,10 @@ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{dirty=true;$('#m
 /* ---------- Лічильники: лише «+1», без текстів, імен і адрес ---------- */
 const HOST='leonardonedavinci.github.io',LIVE=location.hostname===HOST;
 const count=(k,op='hit')=>LIVE?fetch(`https://abacus.jasoncameron.dev/${op}/${HOST}/snow-globe-${k}`,{cache:'no-store',keepalive:true,referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():r.status===404?{value:0}:{value:null}).then(j=>j.value).catch(()=>null):Promise.resolve(null);
-const sent=new Set();let read=false;
-function made(){const h=toHash(text,msg);if(got||!h||sent.has(h))return;sent.add(h);count('made');
+// свої кулі пам'ятає лише цей телефон: щоб не рахувати двічі й не плутати власну кулю з отриманою
+const mine=new Set((()=>{try{return JSON.parse(localStorage.getItem('kulia-mine'))||[];}catch(e){return [];}})());let read=false;
+function made(){const h=toHash(text,msg);if(got||!h||mine.has(h))return;mine.add(h);count('made');
+  try{localStorage.setItem('kulia-mine',JSON.stringify([...mine].slice(-200)));}catch(e){}
   try{if(!localStorage.getItem('kulia')){localStorage.setItem('kulia','1');count('people');}}catch(e){}}
 async function stats(){const [p,m,r,v,c,g]=await Promise.all(['people','made','read','video','threads','telegram'].map(k=>count(k,'get'))),f=x=>x===null?'?':x.toLocaleString('uk-UA');
   $('#stats').textContent=`Людей ${f(p)} · Куль ${f(m)} · Читали ${f(r)} · Відео ${f(v)} · Threads ${f(c)} · TG ${f(g)}`;document.body.classList.add('stats');}
@@ -886,7 +888,7 @@ cv.addEventListener('click',()=>{if(tapped&&!ui.open&&!rec.on){tapped=false;ask(
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.body.classList.contains('clip'))$('#cx').click();else if(ui.open){ui.show(false);$('#own').focus();}}
   if(ui.open||e.target.closest('button'))return;if(e.key===' '){e.preventDefault();poke(1);}if(e.key==='ArrowLeft')P.vyaw-=1.6;if(e.key==='ArrowRight')P.vyaw+=1.6;});
-addEventListener('hashchange',()=>{const [t,m]=fromHash();if(t!==text||m!==msg){got=!!(t||m);setText(t,m);}});
+addEventListener('hashchange',()=>{const [t,m]=fromHash();if(t!==text||m!==msg){got=!!(t||m)&&!mine.has(toHash(t,m));setText(t,m);}});
 if(window.visualViewport){const f=()=>{ui.kb=Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop);document.documentElement.style.setProperty('--kb',ui.kb+'px');};visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f);}
 
 /* ---------- Відео для сторіс: 9:16, з музикою й підписом ---------- */
@@ -920,7 +922,7 @@ function frame(dt){                                               // один к
 $('#cs').onclick=async()=>{try{await navigator.share({files:[clipFile]});}catch(e){if(e.name!=='AbortError')toast('Скористайся кнопкою «Завантажити»');}};
 $('#dl').onclick=e=>{if(/; wv\)/.test(navigator.userAgent)){e.preventDefault();toast('Відкрий сайт у Chrome, щоб зберегти відео');}};   // вбудований браузер Android не зберігає такі файли
 $('#cx').onclick=()=>{document.body.classList.remove('clip');$('#clip').inert=true;$('#cv').pause();if(music.on)music.ac.resume();};
-$('#film').onclick=()=>{music.wake();clip();};$('#film2').onclick=()=>{music.wake();commit();made();const go=()=>job?setTimeout(go,60):clip();go();};
+$('#film').onclick=()=>{music.wake();made();clip();};$('#film2').onclick=()=>{music.wake();commit();made();const go=()=>job?setTimeout(go,60):clip();go();};
 
 /* ---------- Головний цикл ---------- */
 let prev=0,acc=0,fr=[],born=0;
@@ -940,7 +942,7 @@ function flat(){                                                  // без 3D �
   try{await boot();}catch(e){console.error(e);flat();return;}
   const d=Math.min(devicePixelRatio||1,2);cap=d<1.5?1.35:1;q=d<1.5?1:.72;
   cv.addEventListener('webglcontextlost',()=>setTimeout(()=>location.reload(),400));
-  pose();Mp=M.slice();{const [t,m]=fromHash();got=!!(t||m);setText(t,m,FILM);}layout(1);
+  pose();Mp=M.slice();{const [t,m]=fromHash();got=!!(t||m)&&!mine.has(toHash(t,m));setText(t,m,FILM);}layout(1);
   stirs.push({c:[0,0,0],a:[0,5,0],p:[0,.6,0],k:1.2,f:1.6,t:.5});
   document.body.classList.add('ready');
   if(FILM){uIn=1;window.kulia={mo,moved,tilted,mark,view,step,shake,render,layout,P,setText,music,flakesUp:()=>FN-rest.reduce((a,b)=>a+b,0),set uIn(x){uIn=x;},say:()=>say&&say.t,state:()=>({text,msg,n:phrase.n,V:cur.V,cells:cells.length})};window.READY=1;}
