@@ -91,9 +91,9 @@ button:active{transform:scale(.97)}
   <p>Друг торкнеться кулі, і сніжинки складуться в послання.</p>
   <form id="form">
     <label for="t">На підставці</label>
-    <input id="t" maxlength="28" autocomplete="off" enterkeyhint="next" placeholder="З Різдвом!">
+    <input id="t" maxlength="28" autocomplete="off" enterkeyhint="next" placeholder="Веселих свят!">
     <label for="m">У снігу</label>
-    <input id="m" maxlength="36" autocomplete="off" enterkeyhint="done" placeholder="Веселих свят!">
+    <input id="m" maxlength="36" autocomplete="off" enterkeyhint="done" placeholder="З Різдвом!">
     <div class="chips"><button type="button" data-t="Дякую, що ти є">Дякую, що ти є</button><button type="button" data-t="Обіймаю">Обіймаю</button><button type="button" data-t="Веселих свят!">Веселих свят!</button><button type="button" data-t="З Різдвом!">З Різдвом!</button></div>
     <button id="send">Надіслати другові ›</button>
   </form>
@@ -511,7 +511,7 @@ void main(){vec2 u=gl_FragCoord.xy/uRes;
 const $=s=>document.querySelector(s),src=id=>document.getElementById(id).textContent.trim();
 const Q=new URLSearchParams(location.search),FILM=Q.has('film'),CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cv=$('#gl'),gl=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,powerPreference:'high-performance',preserveDrawingBuffer:FILM});
-const DEF='Щасливого Різдва!';
+const DEF='Веселих свят!',HOME='Щасливого Різдва!';                 // напис на головній кулі; село лишилося від першого напису
 
 /* ---------- Напис у посиланні: кирилиця займає один байт, тому адреса коротка ---------- */
 const EXT='’ʼ«»„“”…—–№♥❤☺★☆✦✨';
@@ -570,7 +570,8 @@ const tri=()=>gl.drawArrays(gl.TRIANGLES,0,3);
 
 /* ---------- Село з напису ---------- */
 const norm=a=>{const l=Math.hypot(...a);return a.map(x=>x/l);};
-function village(text){
+function village(text){if(!text||text===DEF)text=HOME;
+ 
   const r=rng(hash(text||DEF)),R=(a,b)=>a+(b-a)*r(),f=r()<.5?-1:1,V={};
   V.uS=[R(0,6.28),R(0,6.28),R(0,6.28),r()];V.uKind=r()<.64?0:1;
   const C=[f*R(.31,.38),0,R(-.33,-.22),f*R(.12,.42)];
@@ -588,7 +589,7 @@ function village(text){
   V.uDome=pick([[.10,.30,.20],[.08,.17,.42],[.85,.55,.16],[.12,.34,.38]]);
   V.uBand=pick([[.10,.24,.52],[.12,.36,.40],[.55,.20,.12],[.16,.34,.18]]);
   V.uPalL=r()<.45?0:r()<.62?1:2;
-  const sk=pick([[.030,.066,.180],[.018,.086,.140],[.062,.050,.175],[.112,.050,.108],[.016,.098,.096]]);V.uSky=text===DEF?[.030,.066,.180]:sk;
+  const sk=pick([[.030,.066,.180],[.018,.086,.140],[.062,.050,.175],[.112,.050,.108],[.016,.098,.096]]);V.uSky=text===HOME?[.030,.066,.180]:sk;
   V.uMoonC=pick([[.235,.330,.560],[.225,.350,.520],[.300,.310,.545]]);V.uMoonD=norm([-.55,.72,.50]);
   // джерела світла: вікна, храм, ялинка
   const out=(P,x,y,z,s)=>{const c=Math.cos(P[3]),n=Math.sin(P[3]);return[P[0]+(c*x-n*z)*s,P[1]+y*s,P[2]+(n*x+c*z)*s];};
@@ -932,7 +933,7 @@ function loop(t){requestAnimationFrame(loop);const ms=Math.min(100,t-prev);prev=
   if(rec.on){rec.x.drawImage(cv,0,0,rec.w,rec.h);mark(rec.x,rec.w,rec.h);$('#prog').style.transform=`scaleX(${Math.min(1,rec.t/rec.len)})`;if(rec.t>=rec.len&&rec.end){const e=rec.end;rec.end=null;e();}}
   else if(!busy&&t-born>1200)tune(ms);}
 function flat(){                                                  // без 3D послання все одно має дійти
-  const [t,m]=fromHash();if(t||m){$('#nt').textContent=t;$('#nm').textContent=m||'Щасливого Різдва!';}document.body.classList.add('nogl');}
+  const [t,m]=fromHash();if(t||m){$('#nt').textContent=t;$('#nm').textContent=m||(t?'З Різдвом!':DEF);}document.body.classList.add('nogl');}
 (async()=>{
   if(Q.has('stats')){history.replaceState(null,'',location.pathname+location.hash);stats();setInterval(()=>document.hidden||stats(),20000);}
   if(!gl){flat();return;}
