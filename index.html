@@ -44,14 +44,12 @@ button:active{transform:scale(.97)}
 #sheet p{color:var(--mute);font-size:15px;line-height:1.45;margin:6px 0 2px}
 #close,.x{position:absolute;right:16px;top:16px;width:44px;height:44px;border-radius:50%;background:var(--field);display:grid;place-items:center}
 #close svg,.x svg{width:18px;height:18px;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
-#sheet label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:10px 0 4px 2px}
+#sheet label{display:block;font-size:16px;line-height:1.3;font-weight:750;color:var(--ink);margin:14px 0 6px 2px}@media (max-width:359px){#sheet label{font-size:14.5px}}
 #t,#m{width:100%;height:50px;border-radius:16px;background:var(--field);padding:0 18px;font-size:17px;font-weight:600;color:var(--ink);outline-offset:0}
 #t::placeholder,#m::placeholder{color:#8E8E93;font-weight:500}
 .chips{display:flex;gap:8px;margin:12px -24px 16px;padding:0 24px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;height:44px;padding:0 16px;border-radius:14px;box-shadow:inset 0 0 0 1.5px #E0E0E5;font-size:15px;font-weight:600}
 #send,.cta{width:100%;height:56px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:17px}
-#copy,#film2{height:44px;padding:0 10px;font-size:15px;font-weight:600;color:var(--mute);border-radius:999px}
-.two{display:flex;justify-content:center;gap:4px;margin-top:4px}
 #top{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;justify-content:space-between;gap:3px;pointer-events:none}
 #top a{display:flex;align-items:center;gap:9px;padding:6px 15px 6px 6px;border-radius:999px;background:rgba(20,14,18,.46);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:rgba(255,255,255,.78);text-decoration:none;pointer-events:auto;opacity:0;transform:translateY(-70px);transition:transform .16s ease-out,background-color .2s}
 #top a[hidden]{display:none}.ready #top a{animation:drop .6s cubic-bezier(.2,1.3,.4,1) 1.1s forwards}.ready #ch{animation-delay:1.25s!important}@keyframes drop{to{opacity:1;transform:none}}
@@ -106,7 +104,6 @@ button:active{transform:scale(.97)}
     <div class="chips"><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button></div>
     <button id="send" type="button" data-i="send"></button>
   </form>
-  <div class="two"><button id="film2" type="button" data-i="film"></button><button id="copy" type="button" data-i="copy"></button></div>
 </section>
 <section id="clip" role="dialog" aria-labelledby="ct" inert>
   <h1 id="ct" data-i="ready"></h1>
@@ -525,19 +522,19 @@ const I18N={
 uk:{def:'Веселих свят!',snow:'З Різдвом!',title:'Сніжна куля',other:'EN',to:'Switch to English',
   canvas:'Сніжна куля з українським селом. Пробіл струшує кулю, стрілки обертають.',nav:'Керування',musicA:'Музична скринька',filmA:'Зняти відео для сторіс',closeA:'Закрити',
   own:'Написати послання',reply:'Відповісти кулею',h:'Напиши снігом',p:'Друг торкнеться кулі, і сніжинки складуться в послання.',base:'На підставці',insnow:'У снігу, коли друг торкнеться кулі',
-  chips:['Дякую, що ти є','Обіймаю','Веселих свят!','З Різдвом!'],send:'Надіслати другові ›',film:'Відео для сторіс',copy:'Скопіювати посилання',ready:'Відео готове',post:'Викласти ›',down:'Завантажити',recing:'Знімаю відео',load:'Будую село…',
+  chips:['Дякую, що ти є','Обіймаю','Веселих свят!','З Різдвом!'],send:'Надіслати другові ›',ready:'Відео готове',post:'Викласти ›',down:'Завантажити',recing:'Знімаю відео',load:'Будую село…',
   no:'Цей браузер не показує 3D, тому снігу тут немає. Відкрий посилання в Chrome або Safari.',
   hid:'У снігу сховане послання. ',click:'Клацни по кулі',shake:'Струсни телефон',tap:'Торкнись кулі',tilt:'Тепер нахиляй і труси телефон',
-  copied:'Посилання скопійовано',copiedAll:'Скопійовано. Встав у чат',both:'Заповни обидва поля',one:'Заповни й це поле',copyMe:'Скопіюй посилання:',
+  copiedAll:'Скопійовано. Встав у чат',both:'Заповни обидва поля',one:'Заповни й це поле',copyMe:'Скопіюй посилання:',
   nosound:'Звук тут не працює',norec:'Цей браузер не вміє знімати відео',norec2:'Не вдалося почати запис',recbad:'Відео не записалося, спробуй ще раз',useDown:'Скористайся кнопкою «Завантажити»',inChrome:'Відкрий сайт у Chrome, щоб зберегти відео',
   mark:'Напиши своє послання снігом',stats:['Людей','Куль','Читали','Відео']},
 en:{def:'Happy Holidays!',snow:'Merry Christmas!',title:'Snow Globe',other:'UA',to:'Перемкнути на українську',
   canvas:'A snow globe with a Ukrainian village inside. Space shakes it, arrow keys turn it.',nav:'Controls',musicA:'Music box',filmA:'Record a video for Stories',closeA:'Close',
   own:'Write a message',reply:'Reply with a globe',h:'Write in the snow',p:'Your friend taps the globe and the snowflakes spell out your message.',base:'On the base',insnow:'In the snow, after a tap on the globe',
-  chips:['Thank you for being you','Sending hugs','Happy Holidays!','Merry Christmas!'],send:'Send to a friend ›',film:'Video for Stories',copy:'Copy link',ready:'Your video is ready',post:'Share ›',down:'Download',recing:'Recording video',load:'Building the village…',
+  chips:['Thank you for being you','Sending hugs','Happy Holidays!','Merry Christmas!'],send:'Send to a friend ›',ready:'Your video is ready',post:'Share ›',down:'Download',recing:'Recording video',load:'Building the village…',
   no:'This browser can’t show 3D, so there is no snow here. Open the link in Chrome or Safari.',
   hid:'There’s a message hidden in the snow. ',click:'Click the globe',shake:'Shake your phone',tap:'Tap the globe',tilt:'Now tilt and shake your phone',
-  copied:'Link copied',copiedAll:'Copied. Paste it in a chat',both:'Fill in both fields',one:'Fill in this one too',copyMe:'Copy the link:',
+  copiedAll:'Copied. Paste it in a chat',both:'Fill in both fields',one:'Fill in this one too',copyMe:'Copy the link:',
   nosound:'Sound doesn’t work here',norec:'This browser can’t record video',norec2:'Couldn’t start recording',recbad:'The video didn’t record, try again',useDown:'Use the Download button',inChrome:'Open the site in Chrome to save the video',
   mark:'Write your message in the snow',stats:['People','Globes','Read','Videos']}};
 const guess=()=>{for(const l of navigator.languages||[navigator.language||'']){const k=l.slice(0,2).toLowerCase();if(k==='en')return 'en';if(k==='uk'||k==='ru')return 'uk';}return 'en';};
@@ -861,17 +858,17 @@ async function boot(){
   gl.bindTexture(gl.TEXTURE_2D,env);gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D,env);gl.generateMipmap(gl.TEXTURE_2D);}
 
 /* ---------- Інтерфейс ---------- */
-let text='',msg='',dirty=false,got=false;                         // got: кулю отримали за посиланням
+let text='',msg='',dirty=false,got=false,typed=false;                         // got: кулю отримали за посиланням
 const ui={open:false,sheet:$('#sheet'),
   space(){const s=this.sheet;return this.open?s.offsetHeight+this.kb+8:cv.clientHeight>cv.clientWidth?cv.clientHeight*.115:84;},kb:0,
-  show(v){if(!v&&this.open){commit();made();}this.open=v;document.body.classList.toggle('open',v);this.sheet.inert=!v;if(v){dirty=false;for(const k of ['#t','#m'])$(k).removeAttribute('aria-invalid');$('#t').value=got?'':text;$('#m').value=got?'':msg;(got||!text?$('#t'):$('#m')).focus({preventScroll:true});}else document.activeElement.blur();}};
+  show(v){if(!v&&this.open){commit();made();}this.open=v;document.body.classList.toggle('open',v);this.sheet.inert=!v;if(v){dirty=false;for(const k of ['#t','#m'])$(k).removeAttribute('aria-invalid');$('#t').value=typed?text:'';$('#m').value=typed?msg:'';(!typed||!text?$('#t'):$('#m')).focus({preventScroll:true});}else document.activeElement.blur();}};
 const url=()=>location.origin+location.pathname.replace(/index\.html$/,'')+(lang==='en'?'en/':'')+toHash(text,msg);      // en/ потрібна лише для англійської картки в чаті
 function setText(t,m='',now){t=clean(t);m=cleanM(m);const same=t===text&&cur;text=t;msg=m;engrave(t||DEF);compose(m||t||T.snow);if(!same||now)plant(t||DEF,now);
   document.title=(t?t+' · ':'')+T.title;$('#own').textContent=got?T.reply:T.own;hint();return same;}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200);}
 let deb=0;
 for(const id of ['#t','#m'])$(id).addEventListener('input',()=>{dirty=true;$(id).removeAttribute('aria-invalid');if(id==='#t')engrave(clean($('#t').value)||DEF);clearTimeout(deb);deb=setTimeout(commit,900);});
-function commit(){clearTimeout(deb);if(!dirty)return;dirty=false;got=false;const t=clean($('#t').value),m=cleanM($('#m').value);if(t===text&&m===msg)return;
+function commit(){clearTimeout(deb);if(!dirty)return;dirty=false;got=false;typed=true;const t=clean($('#t').value),m=cleanM($('#m').value);if(t===text&&m===msg)return;
   const same=setText(t,m);history.replaceState(null,'',toHash(t,m)||location.pathname+location.search);if(same)shake(.85);}      // інше послання: одразу показати, як воно виглядає
 $('#own').onclick=()=>{document.body.classList.add('tried');ui.show(true);};$('#close').onclick=()=>{commit();ui.show(false);};
 document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{dirty=true;$('#m').value=b.textContent;$('#m').removeAttribute('aria-invalid');commit();});
@@ -887,6 +884,11 @@ speak();
 const HOST='leonardonedavinci.github.io',LIVE=location.hostname===HOST;
 const count=(k,op='hit')=>LIVE?fetch(`https://abacus.jasoncameron.dev/${op}/${HOST}/snow-globe-2-${k}`,{cache:'no-store',keepalive:true,referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():r.status===404?{value:0}:{value:null}).then(j=>j.value).catch(()=>null):Promise.resolve(null);
 // свої кулі пам'ятає лише цей телефон: щоб не рахувати двічі й не плутати власну кулю з отриманою
+// браузер до десяти хвилин тримає стару сторінку: якщо вийшла нова, один раз оновити її самим
+const VER='1a314cae';async function fresh(){try{const v=(await(await fetch('ver.txt',{cache:'no-store'})).text()).trim();
+  if(!/^[0-9a-f]{8}$/.test(v)||v===VER||sessionStorage.getItem('kulia-ver')===v)return;sessionStorage.setItem('kulia-ver',v);
+  await fetch(location.pathname+location.search,{cache:'reload'});if(!ui.open&&!typed&&!rec.on)location.reload();}catch(e){}}
+if(location.protocol==='https:'||Q.has('fresh'))fresh();
 const mine=new Set((()=>{try{return JSON.parse(localStorage.getItem('kulia-mine'))||[];}catch(e){return [];}})());let read=false;
 function made(){const h=toHash(text,msg);if(got||!h||mine.has(h))return;mine.add(h);count('made');
   try{localStorage.setItem('kulia-mine',JSON.stringify([...mine].slice(-200)));}catch(e){}
@@ -897,7 +899,6 @@ async function copy(s,ok){try{await navigator.clipboard.writeText(s);toast(ok);}
 // обидва поля обов'язкові; беремо завжди те, що зараз у полях, тому у відповідь не потраплять чужі слова
 function take(){const e=['#t','#m'].map(k=>$(k)).filter(x=>{const no=!clean(x.value);x.setAttribute('aria-invalid',no);return no;});
   if(e.length){e[0].focus();toast(e.length>1?T.both:T.one);return false;}dirty=true;commit();made();return true;}
-$('#copy').onclick=()=>{if(take())copy(url(),T.copied);};
 async function send(){if(!take())return;const s=url();
   if(!navigator.share||!matchMedia('(pointer:coarse)').matches)return copy(s,T.copiedAll);   // на комп'ютері меню «Поділитися» незвичне, там просто копіюємо
   let ok=false,q;try{q=navigator.share({url:s});}catch(e){q=Promise.reject(e);}
@@ -949,7 +950,7 @@ cv.addEventListener('click',()=>{if(tapped&&!ui.open&&!rec.on){tapped=false;ask(
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.body.classList.contains('clip'))$('#cx').click();else if(ui.open){ui.show(false);$('#own').focus();}}
   if(ui.open||e.target.closest('button'))return;if(e.key===' '){e.preventDefault();poke(1);}if(e.key==='ArrowLeft')P.vyaw-=1.6;if(e.key==='ArrowRight')P.vyaw+=1.6;});
-addEventListener('hashchange',()=>{const [t,m]=fromHash();if(t!==text||m!==msg){got=!!(t||m)&&!mine.has(toHash(t,m));read=shown=false;calm=0;document.body.classList.remove('used','reply');setText(t,m);}});
+addEventListener('hashchange',()=>{const [t,m]=fromHash();if(t!==text||m!==msg){got=!!(t||m)&&!mine.has(toHash(t,m));typed=read=shown=false;calm=0;document.body.classList.remove('used','reply');setText(t,m);}});
 if(window.visualViewport){const f=()=>{ui.kb=Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop);document.documentElement.style.setProperty('--kb',ui.kb+'px');};visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f);}
 
 /* ---------- Відео для сторіс: 9:16, з музикою й підписом ---------- */
@@ -983,7 +984,7 @@ function frame(dt){                                               // один к
 $('#cs').onclick=async()=>{try{await navigator.share({files:[clipFile]});}catch(e){if(e.name!=='AbortError')toast(T.useDown);}};
 $('#dl').onclick=e=>{if(/; wv\)/.test(navigator.userAgent)){e.preventDefault();toast(T.inChrome);}};   // вбудований браузер Android не зберігає такі файли
 $('#cx').onclick=()=>{document.body.classList.remove('clip');$('#clip').inert=true;$('#cv').pause();if(music.on)music.ac.resume();};
-$('#film').onclick=()=>{music.wake();made();clip();};$('#film2').onclick=()=>{if(!take())return;music.wake();const go=()=>job?setTimeout(go,60):clip();go();};
+$('#film').onclick=()=>{music.wake();made();clip();};
 
 /* ---------- Головний цикл ---------- */
 let prev=0,acc=0,fr=[],born=0,calm=0,shown=false;
