@@ -66,6 +66,8 @@ button:active{transform:scale(.97)}
 #clip{bottom:0;text-align:center}#clip h1{text-align:left}#cv{display:block;height:min(46vh,430px);aspect-ratio:9/16;margin:14px auto 16px;border-radius:20px;background:#000}
 .cta2{display:block;color:var(--ink);font-weight:700;font-size:16px;text-decoration:none;padding:12px;margin-top:4px;border-radius:999px}.cta[hidden]+.cta2{background:var(--ink);color:#fff;height:56px;line-height:32px;margin:0}
 .clip #bar,.clip #hint,.rec #bar,.rec #hint{opacity:0!important;visibility:hidden}.rec #gl{object-fit:cover;pointer-events:none}
+/* на широкому екрані показуємо сам вертикальний кадр, а не розтягуємо його на весь екран */
+@media (min-aspect-ratio:7/10){.rec #gl{inset:3vh auto auto 50%;width:auto;height:94vh;aspect-ratio:9/16;transform:translateX(-50%);border-radius:24px;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 20px 80px rgba(0,0,0,.6)}}
 #recbar{display:none;position:fixed;left:50%;bottom:calc(36px + env(safe-area-inset-bottom));transform:translateX(-50%);width:200px;text-align:center;font-weight:700;text-shadow:0 1px 8px #000}.rec #recbar{display:block}
 #recbar i{display:block;height:8px;border-radius:8px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:8px}#prog{display:block;height:100%;border-radius:8px;background:var(--green);transform:scaleX(0);transform-origin:left}
 #reel{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
@@ -897,7 +899,7 @@ const HOST='leonardonedavinci.github.io',LIVE=location.hostname===HOST;
 const count=(k,op='hit')=>LIVE?fetch(`https://abacus.jasoncameron.dev/${op}/${HOST}/snow-globe-2-${k}`,{cache:'no-store',keepalive:true,referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():r.status===404?{value:0}:{value:null}).then(j=>j.value).catch(()=>null):Promise.resolve(null);
 // свої кулі пам'ятає лише цей телефон: щоб не рахувати двічі й не плутати власну кулю з отриманою
 // браузер до десяти хвилин тримає стару сторінку: якщо вийшла нова, один раз оновити її самим
-const VER='5a1f5e71';async function fresh(){try{const v=(await(await fetch('ver.txt',{cache:'no-store'})).text()).trim();
+const VER='c8899901';async function fresh(){try{const v=(await(await fetch('ver.txt',{cache:'no-store'})).text()).trim();
   if(!/^[0-9a-f]{8}$/.test(v)||v===VER||sessionStorage.getItem('kulia-ver')===v)return;sessionStorage.setItem('kulia-ver',v);
   await fetch(location.pathname+location.search,{cache:'reload'});if(!ui.open&&!typed&&!rec.on)location.reload();}catch(e){}}
 if(location.protocol==='https:'||Q.has('fresh'))fresh();
