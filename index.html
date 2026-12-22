@@ -46,7 +46,7 @@ button:active{transform:scale(.97)}
 #send,.cta{width:100%;height:56px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:17px}
 #copy,#film2{height:44px;padding:0 10px;font-size:15px;font-weight:600;color:var(--mute);border-radius:999px}
 .two{display:flex;justify-content:center;gap:4px;margin-top:4px}
-#top{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+#top{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;justify-content:space-between;gap:3px;pointer-events:none}
 #top a{display:flex;align-items:center;gap:9px;padding:6px 15px 6px 6px;border-radius:999px;background:rgba(20,14,18,.46);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:rgba(255,255,255,.78);text-decoration:none;pointer-events:auto;opacity:0;transform:translateY(-70px);transition:transform .16s ease-out,background-color .2s}
 #top a[hidden]{display:none}.ready #top a{animation:drop .6s cubic-bezier(.2,1.3,.4,1) 1.1s forwards}.ready #ch{animation-delay:1.25s!important}@keyframes drop{to{opacity:1;transform:none}}
 #top a:hover{background:rgba(20,14,18,.7)}#top a:active{background:rgba(255,255,255,.2)}
@@ -62,15 +62,16 @@ button:active{transform:scale(.97)}
 .reply #own{animation:nudge .5s ease-out 3}@keyframes nudge{40%{transform:scale(1.07)}}
 #toast{position:fixed;left:50%;top:calc(24px + env(safe-area-inset-top));transform:translate(-50%,-150px);width:max-content;max-width:calc(100vw - 32px);text-align:center;background:#fff;color:var(--ink);font-weight:700;padding:12px 22px;border-radius:26px;transition:transform .3s ease-out}
 #toast.on{transform:translate(-50%,0)}
-#stats{display:none;position:fixed;left:8px;right:8px;top:calc(116px + env(safe-area-inset-top));margin:auto;width:fit-content;padding:5px 12px;border-radius:999px;background:rgba(0,0,0,.45);font-weight:600;font-size:12px;line-height:1.5;text-align:center}.stats #stats{display:block}.open #stats,.clip #stats,.rec #stats{display:none}
+#stats{display:none;position:fixed;left:8px;right:8px;top:calc(72px + env(safe-area-inset-top));margin:auto;width:fit-content;padding:5px 12px;border-radius:999px;background:rgba(0,0,0,.45);font-weight:600;font-size:12px;line-height:1.5;text-align:center}.stats #stats{display:block}.open #stats,.clip #stats,.rec #stats{display:none}
 #load{position:fixed;inset:0;display:grid;place-content:center;font-weight:600;color:rgba(255,255,255,.7);opacity:0;animation:in .5s .7s forwards;pointer-events:none}.ready #load,.nogl #load{display:none}@keyframes in{to{opacity:1}}
 #no{display:none;position:fixed;inset:0;place-content:center;text-align:center;padding:32px;font-weight:600}.nogl #no{display:grid;gap:10px}.nogl #bar,.nogl #hint{display:none}#nm{font-size:34px;line-height:1.15;font-weight:850;text-wrap:balance}#no small{font-size:15px;font-weight:500;color:rgba(255,255,255,.72);margin-top:10px}
 @media (min-width:700px){#sheet,#clip{border-radius:28px;bottom:calc(var(--kb) + 24px);transform:translate(-50%,130%)}.chips{flex-wrap:wrap}}
 @media (max-height:760px){#sheet p{display:none}#sheet h1{font-size:22px;margin-bottom:4px}#sheet{padding-top:20px}}
-#lang{position:absolute;right:0;top:54px;width:50px;height:44px;border-radius:999px;font-size:13px;font-weight:800;letter-spacing:.03em;color:rgba(255,255,255,.86);text-shadow:0 1px 8px #000;pointer-events:auto;opacity:0;transition:opacity .6s 1.4s}.ready #lang{opacity:1}#lang::before{content:"";position:absolute;inset:7px 4px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.32)}
+#lang{position:relative;flex:none;align-self:center;width:44px;height:44px;border-radius:999px;font-size:13px;font-weight:800;letter-spacing:.03em;color:rgba(255,255,255,.86);text-shadow:0 1px 8px #000;pointer-events:auto;opacity:0;transition:opacity .6s 1.4s}.ready #lang{opacity:1}#lang::before{content:"";position:absolute;inset:6px 1px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.32)}
+@media (max-width:389px){#top a{padding-right:11px}#top span{font-size:11px}#top b{font-size:13px}}
 @media (max-width:389px){#own{padding:0 20px}}
 @media (max-width:345px){#ch span{display:none}#top #ch{padding:6px}}
-@media (max-width:359px){#top a{padding-right:11px}#top span{font-size:11px}#top b{font-size:13px}#own{padding:0 14px;font-size:16px}#bar{gap:8px;padding:0 12px}.ico{width:50px;height:50px}}
+@media (max-width:359px){#own{padding:0 14px;font-size:16px}#bar{gap:8px;padding:0 12px}.ico{width:50px;height:50px}}
 @media (prefers-reduced-motion:reduce){#sheet,#bar,#toast,button{transition-duration:.01s!important}}
 </style>
 </head>
@@ -83,9 +84,9 @@ button:active{transform:scale(.97)}
   <button class="ico" id="film" data-a="filmA"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="3"/><path d="M15.5 11l5-3v8l-5-3"/></svg></button>
 </nav>
 <div id="top" lang="en">
-  <a id="tg" target="_blank" rel="noopener" hidden><i class="p"><svg viewBox="0 0 24 24"><path d="M21 3.5L2.8 10.8l6.1 2.3L18 6.6l-6.9 7.9.3 5.7 3.2-3.7 4 2.9z"/></svg></i><span><b>Join my channel</b>Capybarius on Telegram</span></a>
-  <a id="ch" href="https://www.threads.com/@leonardonedavinci" target="_blank" rel="noopener" aria-label="Author, leonardonedavinci on Threads"><i>@</i><span><b>Author</b>Threads</span></a>
+  <a id="tg" target="_blank" rel="noopener" aria-label="Join my channel, Capybarius on Telegram" hidden><i class="p"><svg viewBox="0 0 24 24"><path d="M21 3.5L2.8 10.8l6.1 2.3L18 6.6l-6.9 7.9.3 5.7 3.2-3.7 4 2.9z"/></svg></i><span><b>Join my channel</b>Capybarius</span></a>
   <button id="lang"></button>
+  <a id="ch" href="https://www.threads.com/@leonardonedavinci" target="_blank" rel="noopener" aria-label="Author, leonardonedavinci on Threads"><i>@</i><span><b>Author</b>Threads</span></a>
 </div>
 <section id="sheet" role="dialog" aria-labelledby="h" inert>
   <h1 id="h" data-i="h"></h1>
