@@ -896,8 +896,8 @@ async function copy(s,ok){try{await navigator.clipboard.writeText(s);toast(ok);}
 // перед відправкою завжди беремо те, що зараз у полях: інакше відповідь на отриману кулю пішла б із чужими словами
 function take(){if(ui.open)dirty=true;commit();made();}
 $('#copy').onclick=()=>{take();copy(url(),T.copied);};
-// перший рядок повідомлення пише сама людина, а посилання їде всередині тексту: окремо частина програм бере лише адресу
-async function send(){take();const s=(text?text+'\n':'')+(msg?T.share1:T.share0)+'.\n'+url();
+// посилання їде всередині тексту: окремо частина програм бере лише адресу
+async function send(){take();const s=(msg?T.share1:T.share0)+'.\n'+url();
   if(!navigator.share||!matchMedia('(pointer:coarse)').matches)return copy(s,T.copiedAll);   // на комп'ютері меню «Поділитися» незвичне, там просто копіюємо
   let ok=false,q;try{q=navigator.share({text:s});}catch(e){q=Promise.reject(e);}
   try{navigator.clipboard.writeText(s).then(()=>{ok=true;},()=>{});}catch(e){}               // копія про запас, якщо меню закрили
