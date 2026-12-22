@@ -73,7 +73,7 @@ button:active{transform:scale(.97)}
   <button id="own">Сховати послання</button>
   <button class="ico" id="film" aria-label="Зняти відео для сторіс"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="3"/><path d="M15.5 11l5-3v8l-5-3"/></svg></button>
 </nav>
-<div id="foot"><a id="ch" target="_blank" rel="noopener" hidden>Капібаріус у Telegram</a><a href="https://github.com/leonardonedavinci/snow-globe" target="_blank" rel="noopener">leonardonedavinci</a></div>
+<div id="foot"><a id="ch" href="https://www.threads.com/@leonardonedavinci" target="_blank" rel="noopener">@leonardonedavinci у Threads</a></div>
 <section id="sheet" role="dialog" aria-labelledby="h" inert>
   <h1 id="h">Сховай слова в снігу</h1>
   <button id="close" aria-label="Закрити"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
@@ -834,8 +834,8 @@ const count=(k,op='hit')=>LIVE?fetch(`https://abacus.jasoncameron.dev/${op}/${HO
 const sent=new Set();let read=false;
 function made(){const h=toHash(text,msg);if(got||!h||sent.has(h))return;sent.add(h);count('made');
   try{if(!localStorage.getItem('kulia')){localStorage.setItem('kulia','1');count('people');}}catch(e){}}
-async function stats(){const [p,m,r,v,c]=await Promise.all(['people','made','read','video','channel'].map(k=>count(k,'get'))),f=x=>x===null?'?':x.toLocaleString('uk-UA');
-  $('#stats').textContent=`Людей ${f(p)} · Куль ${f(m)} · Прочитано ${f(r)} · Відео ${f(v)} · У канал ${f(c)}`;document.body.classList.add('stats');}
+async function stats(){const [p,m,r,v,c]=await Promise.all(['people','made','read','video','threads'].map(k=>count(k,'get'))),f=x=>x===null?'?':x.toLocaleString('uk-UA');
+  $('#stats').textContent=`Людей ${f(p)} · Куль ${f(m)} · Прочитано ${f(r)} · Відео ${f(v)} · У Threads ${f(c)}`;document.body.classList.add('stats');}
 async function copy(){commit();made();try{await navigator.clipboard.writeText(url());toast('Посилання скопійовано');}catch(e){prompt('Скопіюй посилання:',url());}}
 $('#copy').onclick=copy;
 $('#form').onsubmit=async e=>{e.preventDefault();commit();made();
@@ -876,8 +876,7 @@ addEventListener('hashchange',()=>{const [t,m]=fromHash();if(t!==text||m!==msg){
 if(window.visualViewport){const f=()=>{ui.kb=Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop);document.documentElement.style.setProperty('--kb',ui.kb+'px');};visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f);}
 
 /* ---------- Відео для сторіс: 9:16, з музикою й підписом ---------- */
-const CH='';                                                      // посилання на телеграм-канал; порожнє ховає рядок
-if(CH){const a=$('#ch');a.href=CH;a.hidden=false;a.onclick=()=>count('channel');}
+$('#ch').onclick=()=>{count('threads');};
 const TYPES=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
 function mark(x,W,H){x.textAlign='center';x.textBaseline='middle';x.shadowColor='rgba(0,0,0,.65)';x.shadowBlur=W*.018;
   const f=(w,z)=>x.font=`${w} ${W*z}px "SF Pro Rounded",ui-rounded,"Nunito","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif`;
@@ -902,6 +901,7 @@ async function clip(){if(rec.on||!cur||job)return;const T=window.MediaRecorder&&
 function frame(dt){                                               // один кадр запису: рух за сценарієм, підпис, поступ
   rec.t+=dt;if(!rec.s&&rec.t>.6){rec.s=1;shake(1);}P.tp=.18+.07*sm(1.2,5,rec.t);}
 $('#cs').onclick=async()=>{try{await navigator.share({files:[clipFile]});}catch(e){if(e.name!=='AbortError')toast('Скористайся кнопкою «Завантажити»');}};
+$('#dl').onclick=e=>{if(/; wv\)/.test(navigator.userAgent)){e.preventDefault();toast('Відкрий сайт у Chrome, щоб зберегти відео');}};   // вбудований браузер Android не зберігає такі файли
 $('#cx').onclick=()=>{document.body.classList.remove('clip');$('#clip').inert=true;$('#cv').pause();};
 $('#film').onclick=()=>{music.wake();clip();};$('#film2').onclick=()=>{music.wake();commit();made();const go=()=>job?setTimeout(go,60):clip();go();};
 
