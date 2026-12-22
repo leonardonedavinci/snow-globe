@@ -533,13 +533,13 @@ uk:{def:'Веселих свят!',snow:'З Різдвом!',title:'Сніжна
   mark:'Сховай своє послання в снігу',stats:['Людей','Куль','Читали','Відео']},
 en:{def:'Happy Holidays!',snow:'Merry Christmas!',title:'Snow Globe',other:'UA',to:'Перемкнути на українську',
   canvas:'A snow globe with a Ukrainian village inside. Space shakes it, arrow keys turn it.',nav:'Controls',musicA:'Music box',filmA:'Record a video for Stories',closeA:'Close',
-  own:'Hide a message',reply:'Reply with a globe',h:'Hide words in the snow',p:'Your friend taps the globe and the snowflakes spell out your message.',base:'On the base',insnow:'In the snow',
+  own:'Write a message',reply:'Reply with a globe',h:'Write in the snow',p:'Your friend taps the globe and the snowflakes spell out your message.',base:'On the base',insnow:'In the snow',
   chips:['Thank you for being you','Sending hugs','Happy Holidays!','Merry Christmas!'],send:'Send to a friend ›',film:'Video for Stories',copy:'Copy link',ready:'Your video is ready',post:'Share ›',down:'Download',recing:'Recording video',load:'Building the village…',
   no:'This browser can’t show 3D, so there is no snow here. Open the link in Chrome or Safari.',
   hid:'There’s a message hidden in the snow. ',click:'Click the globe',shake:'Shake your phone',tap:'Tap the globe',tilt:'Now tilt and shake your phone',
   copied:'Link copied',copyMe:'Copy the link:',share1:'There’s a message for you hidden in this globe. Open it and tap the globe',share0:'A snow globe for you. Open it and tap the globe',
   nosound:'Sound doesn’t work here',norec:'This browser can’t record video',norec2:'Couldn’t start recording',recbad:'The video didn’t record, try again',useDown:'Use the Download button',inChrome:'Open the site in Chrome to save the video',
-  mark:'Hide your message in the snow',stats:['People','Globes','Read','Videos']}};
+  mark:'Write your message in the snow',stats:['People','Globes','Read','Videos']}};
 const guess=()=>{for(const l of navigator.languages||[navigator.language||'']){const k=l.slice(0,2).toLowerCase();if(k==='en')return 'en';if(k==='uk'||k==='ru')return 'uk';}return 'en';};
 let lang=(()=>{let l=Q.get('lang');if(I18N[l])return l;try{l=localStorage.getItem('kulia-lang');}catch(e){}return I18N[l]?l:guess();})(),T=I18N[lang],DEF=T.def;
 const DEFS=[I18N.uk.def,I18N.en.def],HOME='Щасливого Різдва!';     // село головної кулі те саме обома мовами
