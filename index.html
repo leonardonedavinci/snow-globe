@@ -48,7 +48,7 @@ button:active{transform:scale(.97)}
 #toast.on{transform:translate(-50%,0)}
 #stats{display:none;position:fixed;left:20px;right:20px;top:calc(20px + env(safe-area-inset-top));margin:auto;width:fit-content;padding:16px 22px;border-radius:20px;background:#fff;color:var(--ink);font-weight:700;font-size:17px;line-height:1.6;white-space:pre-line}.stats #stats{display:block}
 #load{position:fixed;inset:0;display:grid;place-content:center;font-weight:600;color:rgba(255,255,255,.7);opacity:0;animation:in .5s .7s forwards;pointer-events:none}.ready #load,.nogl #load{display:none}@keyframes in{to{opacity:1}}
-#no{display:none;position:fixed;inset:0;place-content:center;text-align:center;padding:32px;font-weight:600}.nogl #no{display:grid}
+#no{display:none;position:fixed;inset:0;place-content:center;text-align:center;padding:32px;font-weight:600}.nogl #no{display:grid;gap:10px}.nogl #bar,.nogl #hint{display:none}#nm{font-size:34px;line-height:1.15;font-weight:850;text-wrap:balance}#no small{font-size:15px;font-weight:500;color:rgba(255,255,255,.72);margin-top:10px}
 @media (min-width:700px){#sheet{border-radius:28px;bottom:calc(var(--kb) + 24px);transform:translate(-50%,130%)}.chips{flex-wrap:wrap}}
 @media (max-height:760px){#sheet p,#copy{display:none}#sheet h1{font-size:22px;margin-bottom:4px}#sheet{padding-top:20px}}
 @media (prefers-reduced-motion:reduce){#sheet,#bar,#toast,button{transition-duration:.01s!important}}
@@ -79,7 +79,7 @@ button:active{transform:scale(.97)}
 <div id="toast" role="status"></div>
 <div id="stats" role="status"></div>
 <div id="load">Будую село…</div>
-<div id="no">Цей браузер не показує 3D.<br>Відкрий посилання в Chrome або Safari.</div>
+<div id="no"><div id="nt"></div><div id="nm"></div><small>Цей браузер не показує 3D, тому снігу тут немає.<br>Відкрий посилання в Chrome або Safari.</small></div>
 <script type="x-shader" id="village">
 // ---------- Село: одна функція відстані, жодних моделей ----------
 uniform vec4 uH,uC,uTr[8],uSm,uS;      // хата, церква або вітряк, ялинки, сніговик, зерно
@@ -789,14 +789,17 @@ function loop(t){requestAnimationFrame(loop);const ms=Math.min(100,t-prev);prev=
   const busy=grow();if(!cur)return;if(!born)born=t;uIn=Math.min(1,(t-born)/1500);uIn=uIn*uIn*(3-2*uIn);
   acc=Math.min(acc+ms/1000,.05);while(acc>=1/60){step(1/60);acc-=1/60;}
   layout(1-Math.exp(-ms/130));render();music.pump();if(!busy&&t-born>1200)tune(ms);}
+function flat(){                                                  // без 3D послання все одно має дійти
+  const [t,m]=fromHash();if(t||m){$('#nt').textContent=t;$('#nm').textContent=m||'Щасливого Різдва!';}document.body.classList.add('nogl');}
 (async()=>{
-  if(!gl){document.body.classList.add('nogl');return;}
-  try{await boot();}catch(e){console.error(e);document.body.classList.add('nogl');return;}
+  if(Q.has('stats')){stats();setInterval(()=>document.hidden||stats(),20000);}
+  if(!gl){flat();return;}
+  try{await boot();}catch(e){console.error(e);flat();return;}
   const d=Math.min(devicePixelRatio||1,2);cap=d<1.5?1.35:1;q=d<1.5?1:.72;
   cv.addEventListener('webglcontextlost',()=>setTimeout(()=>location.reload(),400));
   pose();Mp=M.slice();{const [t,m]=fromHash();got=!!(t||m);setText(t,m,FILM);}layout(1);
   stirs.push({c:[0,0,0],a:[0,5,0],p:[0,.6,0],k:1.2,f:1.6,t:.5});
-  document.body.classList.add('ready');if(Q.has('stats')){stats();setInterval(()=>document.hidden||stats(),20000);}
+  document.body.classList.add('ready');
   if(FILM){uIn=1;window.kulia={view,step,shake,render,layout,P,setText,music,flakesUp:()=>FN-rest.reduce((a,b)=>a+b,0),set uIn(x){uIn=x;},say:()=>say&&say.t,state:()=>({text,msg,n:phrase.n,V:cur.V,cells:cells.length})};window.READY=1;}
   else requestAnimationFrame(t=>{prev=t;loop(t);});
 })();
