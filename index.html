@@ -636,7 +636,7 @@ for(let i=0;i<FN;i++){const q=rr();fp[i*4+3]=0.0030+.0070*q*q*q;fs[i]=.075+.10*q
 /* ---------- Послання: сніжинки складаються у слова ---------- */
 const fg=new Float32Array(FN),slot=new Int32Array(FN).fill(-1);let say=null,phrase={u:[],v:[],d:[]};
 function lines(t){const w=t.split(' '),n=t.length;if(w.length<2||n<=9)return[t];let best=[t],bs=1e9;   // найрівніший поділ на 2–3 рядки
-  const go=(i,L)=>{if(i===w.length){const m=Math.max(...L.map(x=>x.length)),s=Math.max(m/12.5,L.length/2.6)+(L.some(x=>x.length<3)?.4:0);if(s<bs){bs=s;best=L.slice();}return;}
+  const go=(i,L)=>{if(i===w.length){const m=Math.max(...L.map(x=>x.length)),s=Math.max(m/12.5,L.length/2.8)+(L.some(x=>x.length<3)?.4:0);if(s<bs){bs=s;best=L.slice();}return;}
     let q='';if(L.length===3)return;for(let j=i;j<w.length;j++){q+=(q?' ':'')+w[j];L.push(q);go(j+1,L);L.pop();}};go(0,[]);return best;}
 function compose(t){const W=720,H=330,c=Object.assign(document.createElement('canvas'),{width:W,height:H}).getContext('2d',{willReadFrequently:true}),L=lines(t);
   const F=s=>c.font=`800 ${s}px "SF Pro Rounded",ui-rounded,"Nunito","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif`;let s=190;F(s);
