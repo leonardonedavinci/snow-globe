@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Сніжна куля</title>
-<meta name="description" content="Струсни телефон, і в українському селі піде сніг. Напиши ім'я, і виросте інше село.">
+<meta name="description" content="Струсни телефон, і сніжинки складуться в слова. Сховай у кулі послання для друга.">
 <meta name="theme-color" content="#0b0708">
-<meta property="og:title" content="Для тебе сніжна куля">
-<meta property="og:description" content="Струсни телефон, і піде сніг. А тоді зроби свою.">
+<meta property="og:title" content="У цій кулі сховане послання">
+<meta property="og:description" content="Струсни телефон, і сніг складеться в слова.">
 <meta property="og:image" content="https://leonardonedavinci.github.io/snow-globe/preview.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://leonardonedavinci.github.io/snow-globe/">
@@ -34,20 +34,22 @@ button:active{transform:scale(.97)}
 #sheet{position:fixed;left:50%;bottom:var(--kb);width:min(100%,460px);transform:translate(-50%,105%);background:#fff;color:var(--ink);border-radius:28px 28px 0 0;padding:24px 24px calc(20px + env(safe-area-inset-bottom));transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s;visibility:hidden}
 .open #sheet{transform:translate(-50%,0);visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 #sheet h1{font-size:28px;line-height:1.12;font-weight:850;letter-spacing:-.01em;padding-right:48px;text-wrap:balance}
-#sheet p{color:var(--mute);font-size:15px;line-height:1.45;margin:6px 0 16px}
+#sheet p{color:var(--mute);font-size:15px;line-height:1.45;margin:6px 0 2px}
 #close{position:absolute;right:16px;top:16px;width:44px;height:44px;border-radius:50%;background:var(--field);display:grid;place-items:center}
 #close svg{width:18px;height:18px;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
-#t{width:100%;height:54px;border-radius:16px;background:var(--field);padding:0 18px;font-size:17px;font-weight:600;color:var(--ink);outline-offset:0}
-#t::placeholder{color:#8E8E93;font-weight:500}
+#sheet label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:10px 0 4px 2px}
+#t,#m{width:100%;height:50px;border-radius:16px;background:var(--field);padding:0 18px;font-size:17px;font-weight:600;color:var(--ink);outline-offset:0}
+#t::placeholder,#m::placeholder{color:#8E8E93;font-weight:500}
 .chips{display:flex;gap:8px;margin:12px -24px 16px;padding:0 24px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;height:44px;padding:0 16px;border-radius:14px;box-shadow:inset 0 0 0 1.5px #E0E0E5;font-size:15px;font-weight:600}
 #send{width:100%;height:56px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:17px}
 #copy{display:block;margin:4px auto 0;height:44px;padding:0 18px;font-size:15px;font-weight:600;color:var(--mute);border-radius:999px}
 #toast{position:fixed;left:50%;top:calc(24px + env(safe-area-inset-top));transform:translate(-50%,-90px);background:#fff;color:var(--ink);font-weight:700;padding:12px 22px;border-radius:999px;transition:transform .3s ease-out;white-space:nowrap}
 #toast.on{transform:translate(-50%,0)}
+#load{position:fixed;inset:0;display:grid;place-content:center;font-weight:600;color:rgba(255,255,255,.7);opacity:0;animation:in .5s .7s forwards;pointer-events:none}.ready #load,.nogl #load{display:none}@keyframes in{to{opacity:1}}
 #no{display:none;position:fixed;inset:0;place-content:center;text-align:center;padding:32px;font-weight:600}.nogl #no{display:grid}
 @media (min-width:700px){#sheet{border-radius:28px;bottom:calc(var(--kb) + 24px);transform:translate(-50%,130%)}.chips{flex-wrap:wrap}}
-@media (max-height:620px){#sheet p{display:none}#sheet h1{font-size:22px;margin-bottom:12px}#copy{display:none}}
+@media (max-height:760px){#sheet p,#copy{display:none}#sheet h1{font-size:22px;margin-bottom:4px}#sheet{padding-top:20px}}
 @media (prefers-reduced-motion:reduce){#sheet,#bar,#toast,button{transition-duration:.01s!important}}
 </style>
 </head>
@@ -56,21 +58,25 @@ button:active{transform:scale(.97)}
 <div id="hint">Струсни телефон або торкнись кулі</div>
 <nav id="bar" aria-label="Керування">
   <button class="ico" id="music" aria-pressed="false" aria-label="Музична скринька"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg></button>
-  <button id="own">Підписати кулю</button>
+  <button id="own">Сховати послання</button>
   <button class="ico" id="shake" aria-label="Струсити кулю"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M12 6.5l-2-2M12 6.5l2-2M12 17.5l-2 2M12 17.5l2 2"/></svg></button>
 </nav>
 <section id="sheet" role="dialog" aria-labelledby="h" inert>
-  <h1 id="h">Що написати на кулі?</h1>
+  <h1 id="h">Сховай слова в снігу</h1>
   <button id="close" aria-label="Закрити"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
-  <p>Для кожного напису виростає своє село.</p>
+  <p>Друг струсне телефон, і сніжинки складуться в послання.</p>
   <form id="form">
-    <input id="t" maxlength="28" autocomplete="off" enterkeyhint="done" placeholder="Олю, з Різдвом!" aria-label="Напис на кулі">
-    <div class="chips"><button type="button" data-t="З Різдвом, мамо!">З Різдвом, мамо!</button><button type="button" data-t="З Новим 2027 роком!">З Новим 2027 роком!</button><button type="button" data-t="Найкращій команді">Найкращій команді</button></div>
+    <label for="t">На підставці</label>
+    <input id="t" maxlength="28" autocomplete="off" enterkeyhint="next" placeholder="Для Олі">
+    <label for="m">У снігу</label>
+    <input id="m" maxlength="36" autocomplete="off" enterkeyhint="done" placeholder="Скоро побачимось">
+    <div class="chips"><button type="button" data-t="Дякую, що ти є">Дякую, що ти є</button><button type="button" data-t="Обіймаю">Обіймаю</button><button type="button" data-t="Скоро побачимось">Скоро побачимось</button><button type="button" data-t="З Різдвом!">З Різдвом!</button></div>
     <button id="send">Надіслати другові ›</button>
   </form>
   <button id="copy" type="button">Скопіювати посилання</button>
 </section>
 <div id="toast" role="status"></div>
+<div id="load">Будую село…</div>
 <div id="no">Цей браузер не показує 3D.<br>Відкрий посилання в Chrome або Safari.</div>
 <script type="x-shader" id="village">
 // ---------- Село: одна функція відстані, жодних моделей ----------
@@ -310,7 +316,7 @@ bool globe(vec3 ro,vec3 rd,out vec3 col,out float tw,out float zi){
         vec3 tx=normalize(cross(vec3(0,1,0),n));n=normalize(n+(tx*gr.x+vec3(0,1,0)*gr.y)*.75);
         m=smoothstep(.35,.65,m);al=mix(al,vec3(1.,.70,.30),m);mt=max(mt,m);ro2=mix(ro2,3.4,m);em+=vec3(.30,.165,.055)*m;}}
     vec3 nw=uM*n,rw=uM*rd,rf=reflect(rw,nw);float F=mix(.045,1.,pow(1.-max(-dot(nw,rw),0.),5.));
-    vec3 sp=env(rf,ro2);
+    vec3 sp=min(env(rf,ro2),vec3(1.9,1.35,.95));
     float lamp=max(dot(nw,normalize(vec3(.75,.55,.75))),0.);
     float cool=max(dot(nw,normalize(vec3(-.7,.65,.6))),0.);
     vec3 dif=vec3(1.25,.72,.38)*lamp*.9+vec3(.30,.42,.75)*cool*.55+vec3(.055,.045,.05);
@@ -356,7 +362,7 @@ vec3 back(vec3 d){                                                // тло: с�
   c+=vec3(.040,.0145,.0050)*exp(-dot(u-vec2(.04,-.10),u-vec2(.04,-.10))*16.);
   for(int s=0;s<3;s++){float f=float(s),sp=.074+.021*f,k0=floor(u.x/sp+.5+f*.3);
     for(int i=-1;i<=1;i++){float k=k0+float(i),r=h21(vec2(k,f+3.));
-      vec2 q=vec2((k-f*.3)*sp+(r-.5)*.02,.015+.095*f+.050*cos((k-f*.3)*sp*(6.5-f)+f*2.4)+(h21(vec2(k,f))-.5)*.016);
+      vec2 q=vec2((k-f*.3)*sp+(r-.5)*.02,-.035+.095*f+.050*cos((k-f*.3)*sp*(6.5-f)+f*2.4)+(h21(vec2(k,f))-.5)*.016);
       float R=.0235+.0065*f,l=length(u-q),a=(1.-smoothstep(R-.0035,R,l))*(.72+.28*smoothstep(.45*R,R,l));
       vec3 w=r<.62?vec3(1.,.50,.15):r<.8?vec3(1.,.24,.10):vec3(.95,.68,.36);
       c+=w*a*(.20+.10*sin(uT*(.6+r)+r*40.))*(1.-.22*f);}}
@@ -390,6 +396,7 @@ void main(){
 <script type="x-shader" id="flakev">
 #version 300 es
 precision highp float;precision highp sampler3D;
+layout(location=1) in float aG;                                   // чи тримає сніжинка літеру
 layout(location=0) in vec4 aP;                                    // xyz, розмір
 uniform sampler3D uLit;uniform vec3 uCam,uR,uU,uF,uO,uMoonC,uMoonD;uniform mat3 uM;uniform vec2 uRes,uShift;uniform float uScl,uD,uT,uEnc;
 out float vZ;out vec3 vC;out float vA;
@@ -402,10 +409,11 @@ void main(){
   vec2 px=vec2(dot(W,uR),dot(W,uU))*uD/(z*uScl)+uShift;
   gl_Position=vec4(px/(uRes*.5),0,1);
   float k=float(gl_VertexID),tw=.55+.45*sin(uT*(2.+mod(k,7.)*.55)+k*2.4);
-  gl_PointSize=max(aP.w/uScl*1.25*2.,1.4);
-  vA=min(aP.w/uScl*1.25*2./1.4,1.)*(1.-smoothstep(.93,1.02,l))*step(.05,-dot(normalize(S-C),S));
+  float sz=mix(aP.w,.0040+aP.w*.26,aG)/uScl*2.5;gl_PointSize=max(sz,1.4);
+  vA=min(sz/1.4,1.)*(1.-smoothstep(.93,1.02,l))*step(.05,-dot(normalize(S-C),S));
   vec4 L=textureLod(uLit,P*.5+.5,0.)/uEnc;
-  vC=(L.rgb*1.9+uMoonC*(L.a*1.25+.16))*(.70+tw*tw*.95);}
+  vC=(L.rgb*1.9+uMoonC*(L.a*1.25+.16))*(.70+tw*tw*.95);
+  vC=mix(vC,vec3(1.02,.96,.86)*(.50+.85*tw*tw),aG);}
 </script>
 <script type="x-shader" id="flakef">
 #version 300 es
@@ -438,15 +446,19 @@ const DEF='Щасливого Різдва!';
 
 /* ---------- Напис у посиланні: кирилиця займає один байт, тому адреса коротка ---------- */
 const EXT='’ʼ«»„“”…—–№♥❤☺★☆✦✨';
-const enc=t=>{const b=[];for(const c of t){const k=c.codePointAt(0),e=EXT.indexOf(c);
+// Telegram може відкинути розділовий знак наприкінці адреси, тому такий код зсуваємо пробілом (його прибере clean)
+const enc=t=>{let r=enc1(t);while(/[-.]$/.test(r))r=enc1(t+=' ');return r;};
+const enc1=t=>{const b=[];for(const c of t){const k=c.codePointAt(0),e=EXT.indexOf(c);
     if(k<128)b.push(k);else if(k>=0x401&&k<=0x45F)b.push(k-0x400+128);else if(k===0x490)b.push(224);else if(k===0x491)b.push(225);
     else if(e>=0)b.push(226+e);else return '~'+b64(new TextEncoder().encode(t));}return b64(b);};
-const b64=b=>btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const dec=s=>{try{const u=s[0]==='~',r=Uint8Array.from(atob((u?s.slice(1):s).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const b64=b=>btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'.').replace(/=+$/,'');
+const dec=s=>{try{const u=s[0]==='~',r=Uint8Array.from(atob((u?s.slice(1):s).replace(/-/g,'+').replace(/[._]/g,'/')),c=>c.charCodeAt(0));
     if(u)return new TextDecoder().decode(r);
     return [...r].map(k=>k<128?String.fromCharCode(k):k<224?String.fromCharCode(k-128+0x400):k===224?'Ґ':k===225?'ґ':EXT[k-226]||'').join('');}catch(e){return '';}};
-const clean=t=>[...t.replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim()].slice(0,28).join('');
-const fromHash=()=>clean(dec(location.hash.replace(/^#/,'')));
+const clean=(t,n=28)=>[...t.replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim()].slice(0,n).join('').trim();
+const LM=36,cleanM=t=>clean(t,LM);
+const fromHash=()=>{const [a,b]=location.hash.replace(/^#/,'').split('/');return[a?clean(dec(a)):'',b?cleanM(dec(b)):''];};
+const toHash=(t,m)=>t||m?'#'+(t?enc(t):'')+(m?'/'+enc(m):''):'';
 
 /* ---------- Випадковість, що росте з імені ---------- */
 const hash=s=>{let h=2166136261;for(const c of s.toLowerCase())h=Math.imul(h^c.codePointAt(0),16777619);return h>>>0;};
@@ -563,15 +575,43 @@ const rr=rng(7);
 function scatter(i,top){let x,y,z;do{x=rr()*1.9-.95;y=top?rr()*.35+.55:rr()*1.35-.42;z=rr()*1.9-.95;}while(x*x+y*y+z*z>.87);
   fp[i*4]=x;fp[i*4+1]=y;fp[i*4+2]=z;rest[i]=0;}
 for(let i=0;i<FN;i++){const q=rr();fp[i*4+3]=0.0030+.0070*q*q*q;fs[i]=.075+.10*q+.03*rr();ph[i]=rr()*6.28;scatter(i);}
-let kick=0;                                                       // поштовх: важчий за рідину сніг за інерцією відривається від землі
-function flakes(dt,g,time){kick=kick<.01?0:kick*Math.exp(-dt*3.1);const K=kick;
+/* ---------- Послання: сніжинки складаються у слова ---------- */
+const fg=new Float32Array(FN),slot=new Int32Array(FN).fill(-1);let say=null,phrase={u:[],v:[],d:[]};
+function lines(t){const w=t.split(' '),n=t.length;if(w.length<2||n<=9)return[t];let best=[t],bs=1e9;   // найрівніший поділ на 2–3 рядки
+  const go=(i,L)=>{if(i===w.length){const m=Math.max(...L.map(x=>x.length)),s=Math.max(m/12.5,L.length/2.6)+(L.some(x=>x.length<3)?.4:0);if(s<bs){bs=s;best=L.slice();}return;}
+    let q='';if(L.length===3)return;for(let j=i;j<w.length;j++){q+=(q?' ':'')+w[j];L.push(q);go(j+1,L);L.pop();}};go(0,[]);return best;}
+function compose(t){const W=720,H=330,c=Object.assign(document.createElement('canvas'),{width:W,height:H}).getContext('2d',{willReadFrequently:true}),L=lines(t);
+  const F=s=>c.font=`800 ${s}px "SF Pro Rounded",ui-rounded,"Nunito","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif`;let s=190;F(s);
+  s*=Math.min(1,(W-24)/Math.max(...L.map(x=>c.measureText(x).width)),(H-10)/(s*(1.0*L.length+.12)));F(s);
+  c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';L.forEach((x,i)=>c.fillText(x,W/2,H/2+(i-(L.length-1)/2)*s*1.0+s*.03));
+  const d=c.getImageData(0,0,W,H).data;let A=0;for(let i=3;i<d.length;i+=4)if(d[i]>120)A++;
+  const M=Math.round(FN*.74),g=Math.max(.6,Math.sqrt(A/M)),u=[],v=[];
+  for(let y=g/2,r=0;y<H;y+=g,r++)for(let x=(r%2)*g/2;x<W;x+=g){const a=x+(rr()-.5)*g*.5,b=y+(rr()-.5)*g*.5;if(d[((b|0)*W+(a|0))*4+3]>120){u.push((a-W/2)*.00195);v.push((H/2-b)*.00195);}}
+  let k=1;for(let i=0;i<u.length;i++)k=Math.min(k,.885/Math.hypot(u[i],v[i]+.23,.27));
+  const o=[...u.keys()].sort((a,b)=>u[a]-u[b]);phrase={u:o.map(i=>u[i]*k),v:o.map(i=>v[i]*k),n:Math.min(u.length,FN),hold:2.9+t.length*.055};}
+function gather(){                                               // хто яку літеру тримає: зліва направо, щоб не перетинались
+  slot.fill(-1);const n=phrase.n,c=M,k=[];for(let i=0;i<FN;i++){const o=i*4;k.push([c[0]*fp[o]+c[3]*fp[o+1]+c[6]*fp[o+2],i]);}
+  for(let i=FN-1;i>0;i--){const j=rr()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]];}const s=k.slice(0,n).sort((a,b)=>a[0]-b[0]);
+  s.forEach((e,j)=>{slot[e[1]]=j;rest[e[1]]=0;});}
+const sm=(a,b,x)=>{x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x);};
+let kick=0,kph=0;                                                       // поштовх: важчий за рідину сніг за інерцією відривається від землі
+function flakes(dt,g,time){let rg,ug,cg,T=0,E=0;
+  if(say){say.t+=dt;if(say.t>0&&!say.on){say.on=true;gather();}T=say.t;E=phrase.hold+1.5;if(T>E+1.6){say=null;slot.fill(-1);fg.fill(0);}
+    const c=Math.cos(P.pitch),s=Math.sin(P.pitch),inv=(x,y,z)=>[M[0]*x+M[1]*y+M[2]*z,M[3]*x+M[4]*y+M[5]*z,M[6]*x+M[7]*y+M[8]*z];
+    rg=inv(1,0,0);ug=inv(0,c,-s);cg=inv(0,.23*c+.27*s,-.23*s+.27*c);}
+  kick=kick<.01?0:kick*Math.exp(-dt*3.1);const K=kick;
   for(let i=0;i<FN;i++){const o=i*4;let x=fp[o],y=fp[o+1],z=fp[o+2];vel(x,y,z);let a=S3[0],b=S3[1],c=S3[2];
+    const j=say&&say.on?slot[i]:-1;
+    if(j>=0){const u=phrase.u[j],v=phrase.v[j],de=(u+.7)*.62+.22*(ph[i]*1.7%1),h=sm(de,de+.55,T)*(1-sm(E+de*.55,E+de*.55+.5,T));fg[i]=h*h;
+      if(h>.001){const q=.0028,s1=q*Math.sin(time*3.1+ph[i]*9),s2=q*Math.cos(time*2.7+ph[i]*5),e=h*7.5,m=1-h,k=fs[i]*m;
+        x+=(a*m+g[0]*k+(cg[0]+rg[0]*(u+s1)+ug[0]*(v+s2)-x)*e)*dt;y+=(b*m+g[1]*k+(cg[1]+rg[1]*(u+s1)+ug[1]*(v+s2)-y)*e)*dt;z+=(c*m+g[2]*k+(cg[2]+rg[2]*(u+s1)+ug[2]*(v+s2)-z)*e)*dt;
+        fp[o]=x;fp[o+1]=y;fp[o+2]=z;rest[i]=0;continue;}}
     if(rest[i]&&K&&rr()<K*dt*17)rest[i]=0;
     if(rest[i]){vel(x*.96,y+.05,z*.96);a=S3[0];b=S3[1];c=S3[2];const s=a*a+b*b+c*c;
       if(s>.030&&rr()<s*dt*46){rest[i]=0;y+=.02;}else{if(rr()<dt*.0065)scatter(i,1);continue;}}
-    const w=ph[i]*2.51,k=fs[i]-K*(.35+3.9*(w-(w|0))),n1=.030+K*.85,f=n1*Math.sin(time*1.7+ph[i]),e=n1*Math.cos(time*1.3+ph[i]*1.7);
+    const w=ph[i]*2.51,Q=K*Math.max(0,.74-x*x-y*y-z*z)*1.35,k=fs[i]-K*(.5+7.5*(w-(w|0)))*Math.max(0,.72-y)*.85,f=.030*Math.sin(time*1.7+ph[i])+Q*Math.sin(ph[i]*7.3+kph),e=.030*Math.cos(time*1.3+ph[i]*1.7)+Q*Math.sin(ph[i]*11.9+kph*1.7);
     x+=(a+g[0]*k+f)*dt;y+=(b+g[1]*k)*dt;z+=(c+g[2]*k+e)*dt;
-    const l=Math.sqrt(x*x+y*y+z*z);if(l>.962){const m=.962/l;x*=m;y*=m;z*=m;}
+    const l=Math.sqrt(x*x+y*y+z*z);if(l>.80){const m=1-(l-.80)*dt*3.4;x*=m;y*=m;z*=m;}if(l>.962){const m=.962/l;x*=m;y*=m;z*=m;}
     const d=sdf(x,y,z);
     if(d<.012){const h=.03;let nx=sdf(x+h,y,z)-sdf(x-h,y,z),ny=sdf(x,y+h,z)-sdf(x,y-h,z),nz=sdf(x,y,z+h)-sdf(x,y,z-h);const n=Math.hypot(nx,ny,nz)||1;nx/=n;ny/=n;nz/=n;
       const q=.013-d;x+=nx*q;y+=ny*q;z+=nz*q;if(-(nx*g[0]+ny*g[1]+nz*g[2])>.42&&a*a+b*b+c*c<.05&&!K)rest[i]=1;}
@@ -585,7 +625,7 @@ function pose(){const c=Math.cos(P.yaw),s=Math.sin(P.yaw),a=Math.cos(P.rx),b=Mat
   const m=(X,Y)=>X.map(r=>[0,1,2].map(j=>r[0]*Y[0][j]+r[1]*Y[1][j]+r[2]*Y[2][j]));const R=m(m(A,B),C);
   M=[R[0][0],R[1][0],R[2][0],R[0][1],R[1][1],R[2][1],R[0][2],R[1][2],R[2][2]];}
 function shake(p=1){if(CALM)p*=.6;const q=rr()<.5?-1:1;
-  P.vz+=q*5.6*p;P.vx+=(rr()-.5)*5*p;P.vy+=2.1*p;P.vyaw+=q*(1.6+rr())*p;P.hold=0;kick=Math.max(kick,p);
+  P.vz+=q*5.6*p;P.vx+=(rr()-.5)*5*p;P.vy+=2.1*p;P.vyaw+=q*(1.6+rr())*p;P.hold=0;kick=Math.max(kick,p);kph=rr()*99;if(phrase.n)say={t:-1.25,on:false};
   stirs.push({c:[0,.15,0],a:[0,q*5.5,0],p:[0,0,0],k:.9,f:p*2.1,t:.45});
   for(let i=0;i<7;i++){const a=rr()*6.28,l=.25+.4*rr();stirs.push({c:[Math.cos(a)*l,-.35+.65*rr(),Math.sin(a)*l],a:[(rr()-.5)*16,(rr()-.5)*9,(rr()-.5)*16],p:[0,5+3*rr(),0],k:7,f:p*2.1,t:.30+.2*rr()});}
   if(music.on)music.sparkle();}
@@ -626,7 +666,7 @@ const music={on:false,ac:null,timer:0,next:0,i:0,
   sparkle(){const t=this.ac.currentTime,s=[91,94,96,98,101,103,106];for(let i=0;i<7;i++)this.tone(t+.03+i*.055+rr()*.03,s[rr()*7|0],.10);}};
 
 /* ---------- Запуск графіки ---------- */
-let PB,PM,PE,PF,PO,env,txt,tcv,slots=[],cur=null,job=null,FB3,atlasT,atlasF,vao0,vaoF,fbuf,S={},SD=128,LD=72;
+let gbuf,PB,PM,PE,PF,PO,env,txt,tcv,slots=[],cur=null,job=null,FB3,atlasT,atlasF,vao0,vaoF,fbuf,S={},SD=128,LD=72;
 let drag=null,view={scl:0,sx:0,sy:0},q=0,cap=9,uIn=0;
 function engrave(t){const W=1536,H=201;tcv=tcv||Object.assign(document.createElement('canvas'),{width:W,height:H});const c=tcv.getContext('2d');
   c.fillStyle='#000';c.fillRect(0,0,W,H);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
@@ -664,7 +704,7 @@ function render(){size();if(!cur)return;
     uRes:[S.w,S.h],uT:time,uEnc:ENC,uSdf:cur.sdf,uLit:cur.lit,uEnv:env,uText:txt,uN:0,uDim:.94+.06*Math.sin(time*7.3)*Math.sin(time*3.1)};
   gl.disable(gl.BLEND);gl.bindVertexArray(vao0);gl.bindFramebuffer(gl.FRAMEBUFFER,S.F);gl.viewport(0,0,S.w,S.h);use(PM,cur.V,C);tri();
   gl.bindFramebuffer(gl.FRAMEBUFFER,S.C);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(vaoF);
-  gl.bindBuffer(gl.ARRAY_BUFFER,fbuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,fp);use(PF,cur.V,C,{uZt:S.z});gl.drawArrays(gl.POINTS,0,FN);
+  gl.bindBuffer(gl.ARRAY_BUFFER,fbuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,fp);gl.bindBuffer(gl.ARRAY_BUFFER,gbuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,fg);use(PF,cur.V,C,{uZt:S.z});gl.drawArrays(gl.POINTS,0,FN);
   gl.disable(gl.BLEND);gl.bindVertexArray(vao0);
   const pass=(f,w,h,u)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.viewport(0,0,w,h);use(PO,{uRes:[w,h],uEnc:ENC},u);tri();},w4=S.w/4|0,h4=S.h/4|0,w8=Math.max(1,S.w/12|0),h8=Math.max(1,S.h/12|0);
   pass(S.B1,w4,h4,{uA:S.c,uB:txt,uC2:txt,uMode:0});
@@ -679,37 +719,41 @@ async function boot(){
   PB=prog(VS,E(src('bake')));PM=prog(VS,E(src('main')));PE=prog(VS,E(src('env')));PF=prog(src('flakev'),src('flakef'));PO=prog(VS,src('post'));
   for(const p of [PB,PE,PF,PO,PM]){while(par&&!gl.getProgramParameter(p.p,par.COMPLETION_STATUS_KHR))await new Promise(r=>setTimeout(r,16));finish(p);}
   vao0=gl.createVertexArray();vaoF=gl.createVertexArray();gl.bindVertexArray(vaoF);fbuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,fbuf);gl.bufferData(gl.ARRAY_BUFFER,fp,gl.DYNAMIC_DRAW);
-  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.bindVertexArray(vao0);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
+  gbuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,gbuf);gl.bufferData(gl.ARRAY_BUFFER,fg,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,1,gl.FLOAT,false,0,0);gl.bindVertexArray(vao0);
   FB3=gl.createFramebuffer();atlasT=tex2(320,200,false);atlasF=fbo(atlasT);
   for(let i=0;i<2;i++)slots.push({sdf:tex3(SD,gl.R8),lit:tex3(LD,HDR?gl.RGBA16F:gl.RGBA8)});
   env=tex2(1024,512,HDR,{mips:8,wrap:1});const f=fbo(env);gl.viewport(0,0,1024,512);use(PE,{uRes:[1024,512],uEnc:ENC});tri();gl.deleteFramebuffer(f);
   gl.bindTexture(gl.TEXTURE_2D,env);gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D,env);gl.generateMipmap(gl.TEXTURE_2D);}
 
 /* ---------- Інтерфейс ---------- */
-let text='',dirty=false;
+let text='',msg='',dirty=false,got=false;                         // got: кулю отримали за посиланням
 const ui={open:false,sheet:$('#sheet'),
   space(){const s=this.sheet;return this.open?s.offsetHeight+this.kb+8:cv.clientHeight>cv.clientWidth?cv.clientHeight*.13:78;},kb:0,
-  show(v){this.open=v;document.body.classList.toggle('open',v);this.sheet.inert=!v;if(v){dirty=false;$('#t').value=text;$('#t').focus({preventScroll:true});$('#t').select();}else $('#t').blur();}};
-const url=()=>location.origin+location.pathname+(text?'#'+enc(text):'');
-function setText(t,now){t=clean(t);if(t===text&&cur&&!now)return;text=t;engrave(t||DEF);plant(t||DEF,now);document.title=(t?t+' · ':'')+'Сніжна куля';
-  $('#own').textContent=t?'Зробити свою':'Підписати кулю';}
+  show(v){this.open=v;document.body.classList.toggle('open',v);this.sheet.inert=!v;if(v){dirty=false;$('#t').value=got?'':text;$('#m').value=got?'':msg;(got||!text?$('#t'):$('#m')).focus({preventScroll:true});}else document.activeElement.blur();}};
+const url=()=>location.origin+location.pathname+toHash(text,msg);
+function setText(t,m='',now){t=clean(t);m=cleanM(m);const same=t===text&&cur;text=t;msg=m;engrave(t||DEF);compose(m||t||'З Різдвом!');if(!same||now)plant(t||DEF,now);
+  document.title=(t?t+' · ':'')+'Сніжна куля';$('#own').textContent=got?'Відповісти кулею':'Сховати послання';hint();return same;}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200);}
 let deb=0;
-$('#t').addEventListener('input',e=>{dirty=true;const t=clean(e.target.value);engrave(t||DEF);clearTimeout(deb);deb=setTimeout(()=>commit(),650);});
-function commit(){clearTimeout(deb);if(!dirty)return;const t=clean($('#t').value);if(t!==text){setText(t);history.replaceState(null,'',t?'#'+enc(t):location.pathname+location.search);}}
+for(const id of ['#t','#m'])$(id).addEventListener('input',()=>{dirty=true;if(id==='#t')engrave(clean($('#t').value)||DEF);clearTimeout(deb);deb=setTimeout(commit,900);});
+function commit(){clearTimeout(deb);if(!dirty)return;dirty=false;got=false;const t=clean($('#t').value),m=cleanM($('#m').value);if(t===text&&m===msg)return;
+  const same=setText(t,m);history.replaceState(null,'',toHash(t,m)||location.pathname+location.search);if(same)shake(.85);}      // інше послання: одразу показати, як воно виглядає
 $('#own').onclick=()=>{ui.show(true);};$('#close').onclick=()=>{commit();ui.show(false);};
-document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{dirty=true;$('#t').value=b.dataset.t;engrave(b.dataset.t);commit();});
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{dirty=true;$('#m').value=b.dataset.t;commit();});
 async function copy(){commit();try{await navigator.clipboard.writeText(url());toast('Посилання скопійовано');}catch(e){prompt('Скопіюй посилання:',url());}}
 $('#copy').onclick=copy;
 $('#form').onsubmit=async e=>{e.preventDefault();commit();
-  if(navigator.share){try{await navigator.share({title:'Сніжна куля',text:'Для тебе сніжна куля. Струсни телефон!',url:url()});ui.show(false);}catch(x){if(x.name!=='AbortError')copy();}}else copy();};
+  if(navigator.share){try{await navigator.share({title:'Сніжна куля',text:msg?'Я сховав для тебе послання в снігу. Струсни телефон!':'Для тебе сніжна куля. Струсни телефон!',url:url()});ui.show(false);}catch(x){if(x.name!=='AbortError')copy();}}else copy();};
 $('#music').onclick=()=>{const on=!music.on;try{on?music.start():music.stop();}catch(e){toast('Звук тут не працює');return;}$('#music').setAttribute('aria-pressed',on);};
 let motion=false,last=0;
 function listen(){if(motion)return;motion=true;addEventListener('devicemotion',e=>{const a=e.acceleration;if(!a||a.x===null)return;const m=Math.hypot(a.x,a.y,a.z),n=performance.now();
     if(m>10&&n-last>380){last=n;poke(Math.min(1.35,m/20));}});}
 function ask(){const D=window.DeviceMotionEvent;if(!D||motion)return;if(D.requestPermission)D.requestPermission().then(r=>r==='granted'&&listen()).catch(()=>{});else listen();}
 const DM=window.DeviceMotionEvent,asks=DM&&DM.requestPermission;if(DM&&!asks)listen();
-$('#hint').textContent=matchMedia('(pointer:fine)').matches?'Клацни по кулі або натисни пробіл':asks?'Торкнись кулі, а тоді струсни телефон':'Струсни телефон або торкнись кулі';
+const fine=matchMedia('(pointer:fine)').matches;
+function hint(){const h=got&&msg;$('#hint').textContent=(h?'У снігу сховане послання. ':'')+(fine?'Клацни по кулі':asks?(h?'Торкнись кулі':'Торкнись кулі, а тоді струсни телефон'):'Струсни телефон або торкнись кулі');
+  document.body.classList.toggle('used',false);}
 function poke(p){shake(p);document.body.classList.add('used');}
 $('#shake').onclick=()=>{ask();poke(1);};
 cv.addEventListener('pointerdown',e=>{if(ui.open){commit();ui.show(false);return;}cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,t:e.timeStamp,d:0};});
@@ -719,7 +763,7 @@ const up=e=>{if(!drag)return;const tap=drag.d<9;if(performance.now()-(drag.w||0)
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.open){ui.show(false);$('#own').focus();}
   if(ui.open||e.target.closest('button'))return;if(e.key===' '){e.preventDefault();poke(1);}if(e.key==='ArrowLeft')P.vyaw-=1.6;if(e.key==='ArrowRight')P.vyaw+=1.6;});
-addEventListener('hashchange',()=>{const t=fromHash();if(t!==text)setText(t);});
+addEventListener('hashchange',()=>{const [t,m]=fromHash();if(t!==text||m!==msg){got=!!(t||m);setText(t,m);}});
 if(window.visualViewport){const f=()=>{ui.kb=Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop);document.documentElement.style.setProperty('--kb',ui.kb+'px');};visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f);}
 
 /* ---------- Головний цикл ---------- */
@@ -735,10 +779,10 @@ function loop(t){requestAnimationFrame(loop);const ms=Math.min(100,t-prev);prev=
   try{await boot();}catch(e){console.error(e);document.body.classList.add('nogl');return;}
   const d=Math.min(devicePixelRatio||1,2);cap=d<1.5?1.35:1;q=d<1.5?1:.72;
   cv.addEventListener('webglcontextlost',()=>setTimeout(()=>location.reload(),400));
-  pose();Mp=M.slice();setText(fromHash(),FILM);layout(1);
+  pose();Mp=M.slice();{const [t,m]=fromHash();got=!!(t||m);setText(t,m,FILM);}layout(1);
   stirs.push({c:[0,0,0],a:[0,5,0],p:[0,.6,0],k:1.2,f:1.6,t:.5});
   document.body.classList.add('ready');
-  if(FILM){uIn=1;window.kulia={step,shake,render,layout,P,setText,music,flakesUp:()=>FN-rest.reduce((a,b)=>a+b,0),set uIn(x){uIn=x;},state:()=>({text,V:cur.V,cells:cells.length})};window.READY=1;}
+  if(FILM){uIn=1;window.kulia={view,step,shake,render,layout,P,setText,music,flakesUp:()=>FN-rest.reduce((a,b)=>a+b,0),set uIn(x){uIn=x;},say:()=>say&&say.t,state:()=>({text,msg,n:phrase.n,V:cur.V,cells:cells.length})};window.READY=1;}
   else requestAnimationFrame(t=>{prev=t;loop(t);});
 })();
 </script>
