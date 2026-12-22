@@ -897,7 +897,7 @@ const HOST='leonardonedavinci.github.io',LIVE=location.hostname===HOST;
 const count=(k,op='hit')=>LIVE?fetch(`https://abacus.jasoncameron.dev/${op}/${HOST}/snow-globe-2-${k}`,{cache:'no-store',keepalive:true,referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():r.status===404?{value:0}:{value:null}).then(j=>j.value).catch(()=>null):Promise.resolve(null);
 // свої кулі пам'ятає лише цей телефон: щоб не рахувати двічі й не плутати власну кулю з отриманою
 // браузер до десяти хвилин тримає стару сторінку: якщо вийшла нова, один раз оновити її самим
-const VER='7f694d05';async function fresh(){try{const v=(await(await fetch('ver.txt',{cache:'no-store'})).text()).trim();
+const VER='5a1f5e71';async function fresh(){try{const v=(await(await fetch('ver.txt',{cache:'no-store'})).text()).trim();
   if(!/^[0-9a-f]{8}$/.test(v)||v===VER||sessionStorage.getItem('kulia-ver')===v)return;sessionStorage.setItem('kulia-ver',v);
   await fetch(location.pathname+location.search,{cache:'reload'});if(!ui.open&&!typed&&!rec.on)location.reload();}catch(e){}}
 if(location.protocol==='https:'||Q.has('fresh'))fresh();
@@ -925,15 +925,15 @@ $('#send').onclick=send;$('#form').onsubmit=e=>e.preventDefault();
 // «Далі» веде до другого поля, а не відправляє недописане; «Готово» на телефоні ховає клавіатуру
 $('#t').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#m').focus();}};
 $('#m').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(fine)send();else{commit();$('#m').blur();}}};
-/* Музика вмикається з першого дотику: раніше браузери звук не пускають. Хто вимкнув, тому більше не грає */
-const keep=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
-const lamp=()=>{$('#music').setAttribute('aria-pressed',music.on);document.body.classList.toggle('quiet',keep('kulia-sound')==='0');},WAKE=['touchend','click','keydown'];
-$('#music').onclick=()=>{const on=!music.on;try{on?music.start():music.stop();}catch(e){toast(T.nosound);return;}keep('kulia-sound',on?'1':'0');lamp();};
-function first(e){if(rec.on)return;if(keep('kulia-sound')==='0'){hush();return;}if(e.target.closest&&e.target.closest('#music,#top'))return;
+/* Музика вмикається з першого дотику: раніше браузери звук не пускають. */
+let mute=false;try{localStorage.removeItem('kulia-sound');}catch(e){}   // нота вимикає музику лише до закриття сторінки
+const lamp=()=>{$('#music').setAttribute('aria-pressed',music.on);document.body.classList.toggle('quiet',mute);},WAKE=['touchend','click','keydown'];
+$('#music').onclick=()=>{const on=!music.on;try{on?music.start():music.stop();}catch(e){toast(T.nosound);return;}mute=!on;lamp();};
+function first(e){if(rec.on)return;if(mute){hush();return;}if(e.target.closest&&e.target.closest('#music,#top'))return;
   try{if(!music.on)music.start();else if(music.ac.state!=='running')music.ac.resume();lamp();setTimeout(()=>{if(music.ac.state==='running')hush();},300);}catch(x){hush();}}
 // деякі браузери пускають звук одразу (наприклад, якщо людина часто вмикає його на сайті), тож спершу пробуємо
 lamp();                                                           // хто сам вимкнув музику, того кнопка більше не кличе
-function early(){if(FILM||music.on||document.hidden||keep('kulia-sound')==='0')return;music.wake();setTimeout(()=>{if(music.ac&&music.ac.state==='running'&&!music.on&&!document.hidden){try{music.start();lamp();hush();}catch(e){}}},250);}
+function early(){if(FILM||music.on||document.hidden||mute)return;music.wake();setTimeout(()=>{if(music.ac&&music.ac.state==='running'&&!music.on&&!document.hidden){try{music.start();lamp();hush();}catch(e){}}},250);}
 const hush=()=>WAKE.forEach(k=>removeEventListener(k,first,true));WAKE.forEach(k=>addEventListener(k,first,true));
 document.addEventListener('visibilitychange',()=>{if(!music.on)return;if(document.hidden)music.ac.suspend();else if(!document.body.classList.contains('clip'))music.ac.resume();});   // згорнули сторінку, і стало тихо
 /* ---------- Куля в руці ----------
