@@ -46,6 +46,7 @@ button:active{transform:scale(.97)}
 #copy{display:block;margin:4px auto 0;height:44px;padding:0 18px;font-size:15px;font-weight:600;color:var(--mute);border-radius:999px}
 #toast{position:fixed;left:50%;top:calc(24px + env(safe-area-inset-top));transform:translate(-50%,-90px);background:#fff;color:var(--ink);font-weight:700;padding:12px 22px;border-radius:999px;transition:transform .3s ease-out;white-space:nowrap}
 #toast.on{transform:translate(-50%,0)}
+#stats{display:none;position:fixed;left:20px;right:20px;top:calc(20px + env(safe-area-inset-top));margin:auto;width:fit-content;padding:16px 22px;border-radius:20px;background:#fff;color:var(--ink);font-weight:700;font-size:17px;line-height:1.6;white-space:pre-line}.stats #stats{display:block}
 #load{position:fixed;inset:0;display:grid;place-content:center;font-weight:600;color:rgba(255,255,255,.7);opacity:0;animation:in .5s .7s forwards;pointer-events:none}.ready #load,.nogl #load{display:none}@keyframes in{to{opacity:1}}
 #no{display:none;position:fixed;inset:0;place-content:center;text-align:center;padding:32px;font-weight:600}.nogl #no{display:grid}
 @media (min-width:700px){#sheet{border-radius:28px;bottom:calc(var(--kb) + 24px);transform:translate(-50%,130%)}.chips{flex-wrap:wrap}}
@@ -76,6 +77,7 @@ button:active{transform:scale(.97)}
   <button id="copy" type="button">Скопіювати посилання</button>
 </section>
 <div id="toast" role="status"></div>
+<div id="stats" role="status"></div>
 <div id="load">Будую село…</div>
 <div id="no">Цей браузер не показує 3D.<br>Відкрий посилання в Chrome або Safari.</div>
 <script type="x-shader" id="village">
@@ -588,7 +590,7 @@ function compose(t){const W=720,H=330,c=Object.assign(document.createElement('ca
   const M=Math.round(FN*.74),g=Math.max(.6,Math.sqrt(A/M)),u=[],v=[];
   for(let y=g/2,r=0;y<H;y+=g,r++)for(let x=(r%2)*g/2;x<W;x+=g){const a=x+(rr()-.5)*g*.5,b=y+(rr()-.5)*g*.5;if(d[((b|0)*W+(a|0))*4+3]>120){u.push((a-W/2)*.00195);v.push((H/2-b)*.00195);}}
   let k=1;for(let i=0;i<u.length;i++)k=Math.min(k,.885/Math.hypot(u[i],v[i]+.23,.27));
-  const o=[...u.keys()].sort((a,b)=>u[a]-u[b]);phrase={u:o.map(i=>u[i]*k),v:o.map(i=>v[i]*k),n:Math.min(u.length,FN),hold:2.9+t.length*.055};}
+  say=null;slot.fill(-1);const o=[...u.keys()].sort((a,b)=>u[a]-u[b]);phrase={u:o.map(i=>u[i]*k),v:o.map(i=>v[i]*k),n:Math.min(u.length,FN),hold:2.9+t.length*.055};}
 function gather(){                                               // хто яку літеру тримає: зліва направо, щоб не перетинались
   slot.fill(-1);const n=phrase.n,c=M,k=[];for(let i=0;i<FN;i++){const o=i*4;k.push([c[0]*fp[o]+c[3]*fp[o+1]+c[6]*fp[o+2],i]);}
   for(let i=FN-1;i>0;i--){const j=rr()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]];}const s=k.slice(0,n).sort((a,b)=>a[0]-b[0]);
@@ -602,6 +604,7 @@ function flakes(dt,g,time){let rg,ug,cg,T=0,E=0;
   kick=kick<.01?0:kick*Math.exp(-dt*3.1);const K=kick;
   for(let i=0;i<FN;i++){const o=i*4;let x=fp[o],y=fp[o+1],z=fp[o+2];vel(x,y,z);let a=S3[0],b=S3[1],c=S3[2];
     const j=say&&say.on?slot[i]:-1;
+    if(j<0&&fg[i])fg[i]=fg[i]<.02?0:fg[i]*(1-dt*5);
     if(j>=0){const u=phrase.u[j],v=phrase.v[j],de=(u+.7)*.62+.22*(ph[i]*1.7%1),h=sm(de,de+.55,T)*(1-sm(E+de*.55,E+de*.55+.5,T));fg[i]=h*h;
       if(h>.001){const q=.0028,s1=q*Math.sin(time*3.1+ph[i]*9),s2=q*Math.cos(time*2.7+ph[i]*5),e=h*7.5,m=1-h,k=fs[i]*m;
         x+=(a*m+g[0]*k+(cg[0]+rg[0]*(u+s1)+ug[0]*(v+s2)-x)*e)*dt;y+=(b*m+g[1]*k+(cg[1]+rg[1]*(u+s1)+ug[1]*(v+s2)-y)*e)*dt;z+=(c*m+g[2]*k+(cg[2]+rg[2]*(u+s1)+ug[2]*(v+s2)-z)*e)*dt;
@@ -611,7 +614,7 @@ function flakes(dt,g,time){let rg,ug,cg,T=0,E=0;
       if(s>.030&&rr()<s*dt*46){rest[i]=0;y+=.02;}else{if(rr()<dt*.0065)scatter(i,1);continue;}}
     const w=ph[i]*2.51,Q=K*Math.max(0,.74-x*x-y*y-z*z)*1.35,k=fs[i]-K*(.5+7.5*(w-(w|0)))*Math.max(0,.72-y)*.85,f=.030*Math.sin(time*1.7+ph[i])+Q*Math.sin(ph[i]*7.3+kph),e=.030*Math.cos(time*1.3+ph[i]*1.7)+Q*Math.sin(ph[i]*11.9+kph*1.7);
     x+=(a+g[0]*k+f)*dt;y+=(b+g[1]*k)*dt;z+=(c+g[2]*k+e)*dt;
-    const l=Math.sqrt(x*x+y*y+z*z);if(l>.80){const m=1-(l-.80)*dt*3.4;x*=m;y*=m;z*=m;}if(l>.962){const m=.962/l;x*=m;y*=m;z*=m;}
+    const l=Math.sqrt(x*x+y*y+z*z);if(!(l<9)){scatter(i,1);continue;}if(l>.80){const m=1-(l-.80)*dt*3.4;x*=m;y*=m;z*=m;}if(l>.962){const m=.962/l;x*=m;y*=m;z*=m;}
     const d=sdf(x,y,z);
     if(d<.012){const h=.03;let nx=sdf(x+h,y,z)-sdf(x-h,y,z),ny=sdf(x,y+h,z)-sdf(x,y-h,z),nz=sdf(x,y,z+h)-sdf(x,y,z-h);const n=Math.hypot(nx,ny,nz)||1;nx/=n;ny/=n;nz/=n;
       const q=.013-d;x+=nx*q;y+=ny*q;z+=nz*q;if(-(nx*g[0]+ny*g[1]+nz*g[2])>.42&&a*a+b*b+c*c<.05&&!K)rest[i]=1;}
@@ -741,25 +744,37 @@ function commit(){clearTimeout(deb);if(!dirty)return;dirty=false;got=false;const
   const same=setText(t,m);history.replaceState(null,'',toHash(t,m)||location.pathname+location.search);if(same)shake(.85);}      // інше послання: одразу показати, як воно виглядає
 $('#own').onclick=()=>{ui.show(true);};$('#close').onclick=()=>{commit();ui.show(false);};
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{dirty=true;$('#m').value=b.dataset.t;commit();});
-async function copy(){commit();try{await navigator.clipboard.writeText(url());toast('Посилання скопійовано');}catch(e){prompt('Скопіюй посилання:',url());}}
+/* ---------- Лічильники: лише «+1», без текстів, імен і адрес ---------- */
+const HOST='leonardonedavinci.github.io',LIVE=location.hostname===HOST;
+const count=(k,op='hit')=>LIVE?fetch(`https://abacus.jasoncameron.dev/${op}/${HOST}/snow-globe-${k}`,{cache:'no-store',keepalive:true,referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():r.status===404?{value:0}:{value:null}).then(j=>j.value).catch(()=>null):Promise.resolve(null);
+const sent=new Set();let read=false;
+function made(){const h=toHash(text,msg);if(got||!h||sent.has(h))return;sent.add(h);count('made');
+  try{if(!localStorage.getItem('kulia')){localStorage.setItem('kulia','1');count('people');}}catch(e){}}
+async function stats(){const [p,m,r]=await Promise.all(['people','made','read'].map(k=>count(k,'get'))),f=x=>x===null?'немає відповіді':x.toLocaleString('uk-UA');
+  $('#stats').textContent=`Людей зробили кулю: ${f(p)}\nКуль зроблено: ${f(m)}\nПослань прочитано: ${f(r)}`;document.body.classList.add('stats');}
+async function copy(){commit();made();try{await navigator.clipboard.writeText(url());toast('Посилання скопійовано');}catch(e){prompt('Скопіюй посилання:',url());}}
 $('#copy').onclick=copy;
-$('#form').onsubmit=async e=>{e.preventDefault();commit();
+$('#form').onsubmit=async e=>{e.preventDefault();commit();made();
   if(navigator.share){try{await navigator.share({title:'Сніжна куля',text:msg?'Я сховав для тебе послання в снігу. Струсни телефон!':'Для тебе сніжна куля. Струсни телефон!',url:url()});ui.show(false);}catch(x){if(x.name!=='AbortError')copy();}}else copy();};
 $('#music').onclick=()=>{const on=!music.on;try{on?music.start():music.stop();}catch(e){toast('Звук тут не працює');return;}$('#music').setAttribute('aria-pressed',on);};
-let motion=false,last=0;
-function listen(){if(motion)return;motion=true;addEventListener('devicemotion',e=>{const a=e.acceleration;if(!a||a.x===null)return;const m=Math.hypot(a.x,a.y,a.z),n=performance.now();
-    if(m>10&&n-last>380){last=n;poke(Math.min(1.35,m/20));}});}
-function ask(){const D=window.DeviceMotionEvent;if(!D||motion)return;if(D.requestPermission)D.requestPermission().then(r=>r==='granted'&&listen()).catch(()=>{});else listen();}
-const DM=window.DeviceMotionEvent,asks=DM&&DM.requestPermission;if(DM&&!asks)listen();
+// iPhone питає дозвіл на рух після дотику. Чекаємо на відповідь, щоб системне вікно не закрило слова
+const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const DM=window.DeviceMotionEvent,asks=iOS&&DM&&DM.requestPermission;let last=0,asked=false;
+function moved(e){let a=e.acceleration,m;if(a&&a.x!==null)m=Math.hypot(a.x,a.y,a.z);else{a=e.accelerationIncludingGravity;if(!a||a.x===null)return;m=Math.abs(Math.hypot(a.x,a.y,a.z)-9.81)*1.2;}
+  const n=performance.now();if(m>10&&n-last>380&&!ui.open){last=n;poke(Math.min(1.35,m/20));}}
+function listen(){removeEventListener('devicemotion',moved);addEventListener('devicemotion',moved);}
+if(DM)listen();
+function ask(){if(!asks||asked)return Promise.resolve();asked=true;
+  return Promise.race([DM.requestPermission().then(r=>{if(r==='granted')listen();}).catch(()=>{asked=false;}),new Promise(r=>setTimeout(r,7000))]);}
 const fine=matchMedia('(pointer:fine)').matches;
 function hint(){const h=got&&msg;$('#hint').textContent=(h?'У снігу сховане послання. ':'')+(fine?'Клацни по кулі':asks?(h?'Торкнись кулі':'Торкнись кулі, а тоді струсни телефон'):'Струсни телефон або торкнись кулі');
-  document.body.classList.toggle('used',false);}
-function poke(p){shake(p);document.body.classList.add('used');}
-$('#shake').onclick=()=>{ask();poke(1);};
+  if(got)document.body.classList.remove('used');}
+function poke(p){shake(p);if(got&&!read){read=true;count('read');}document.body.classList.add('used');}
+$('#shake').onclick=()=>ask().then(()=>poke(1));
 cv.addEventListener('pointerdown',e=>{if(ui.open){commit();ui.show(false);return;}cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,t:e.timeStamp,d:0};});
 cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,dt=Math.max(4,e.timeStamp-drag.t)/1000;drag.d+=Math.abs(dx)+Math.abs(dy);
   P.vyaw=P.vyaw*.4+.6*Math.max(-14,Math.min(14,dx*.0075/dt));P.tp=Math.max(.05,Math.min(.62,P.tp+dy*.0035));drag.x=e.clientX;drag.y=e.clientY;drag.t=e.timeStamp;drag.w=performance.now();});
-const up=e=>{if(!drag)return;const tap=drag.d<9;if(performance.now()-(drag.w||0)>90)P.vyaw=0;drag=null;if(tap&&e.type==='pointerup'){ask();poke(.9);}};
+const up=e=>{if(!drag)return;const tap=drag.d<9;if(performance.now()-(drag.w||0)>90)P.vyaw=0;drag=null;if(tap&&e.type==='pointerup')ask().then(()=>poke(.9));};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.open){ui.show(false);$('#own').focus();}
   if(ui.open||e.target.closest('button'))return;if(e.key===' '){e.preventDefault();poke(1);}if(e.key==='ArrowLeft')P.vyaw-=1.6;if(e.key==='ArrowRight')P.vyaw+=1.6;});
@@ -781,7 +796,7 @@ function loop(t){requestAnimationFrame(loop);const ms=Math.min(100,t-prev);prev=
   cv.addEventListener('webglcontextlost',()=>setTimeout(()=>location.reload(),400));
   pose();Mp=M.slice();{const [t,m]=fromHash();got=!!(t||m);setText(t,m,FILM);}layout(1);
   stirs.push({c:[0,0,0],a:[0,5,0],p:[0,.6,0],k:1.2,f:1.6,t:.5});
-  document.body.classList.add('ready');
+  document.body.classList.add('ready');if(Q.has('stats')){stats();setInterval(()=>document.hidden||stats(),20000);}
   if(FILM){uIn=1;window.kulia={view,step,shake,render,layout,P,setText,music,flakesUp:()=>FN-rest.reduce((a,b)=>a+b,0),set uIn(x){uIn=x;},say:()=>say&&say.t,state:()=>({text,msg,n:phrase.n,V:cur.V,cells:cells.length})};window.READY=1;}
   else requestAnimationFrame(t=>{prev=t;loop(t);});
 })();
