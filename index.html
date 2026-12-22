@@ -35,6 +35,7 @@ button:active{transform:scale(.97)}
 #music[aria-pressed=true] svg{animation:sway 2.2s ease-in-out infinite}@keyframes sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg) translateY(-1px)}}
 .quiet #music::after,.tried #own::after{animation:none!important}
 @media (prefers-reduced-motion:reduce){#own::after,#music::after,#music svg{animation:none!important}}
+#sheet input[aria-invalid=true]{box-shadow:0 0 0 2px #e0483d}
 #hint{position:fixed;left:24px;right:24px;bottom:calc(92px + env(safe-area-inset-bottom));text-align:center;font-weight:600;color:rgba(255,255,255,.86);text-shadow:0 1px 10px #000;opacity:0;transition:opacity .6s;pointer-events:none;text-wrap:balance}
 .ready #hint{opacity:1;transition-delay:1.4s}.used #hint,.open #hint{opacity:0;transition-delay:0s}
 #sheet,#clip{position:fixed;left:50%;bottom:var(--kb);width:min(100%,460px);transform:translate(-50%,105%);background:#fff;color:var(--ink);border-radius:28px 28px 0 0;padding:24px 24px calc(20px + env(safe-area-inset-bottom));transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s;visibility:hidden}
@@ -527,7 +528,7 @@ uk:{def:'Веселих свят!',snow:'З Різдвом!',title:'Сніжна
   chips:['Дякую, що ти є','Обіймаю','Веселих свят!','З Різдвом!'],send:'Надіслати другові ›',film:'Відео для сторіс',copy:'Скопіювати посилання',ready:'Відео готове',post:'Викласти ›',down:'Завантажити',recing:'Знімаю відео',load:'Будую село…',
   no:'Цей браузер не показує 3D, тому снігу тут немає. Відкрий посилання в Chrome або Safari.',
   hid:'У снігу сховане послання. ',click:'Клацни по кулі',shake:'Струсни телефон',tap:'Торкнись кулі',tilt:'Тепер нахиляй і труси телефон',
-  copied:'Посилання скопійовано',copiedAll:'Скопійовано. Встав у чат',copyMe:'Скопіюй посилання:',share1:'У цій кулі для тебе сховане послання. Відкрий і торкнись її',share0:'Для тебе сніжна куля. Відкрий і торкнись її',
+  copied:'Посилання скопійовано',copiedAll:'Скопійовано. Встав у чат',both:'Заповни обидва поля',one:'Заповни й це поле',copyMe:'Скопіюй посилання:',
   nosound:'Звук тут не працює',norec:'Цей браузер не вміє знімати відео',norec2:'Не вдалося почати запис',recbad:'Відео не записалося, спробуй ще раз',useDown:'Скористайся кнопкою «Завантажити»',inChrome:'Відкрий сайт у Chrome, щоб зберегти відео',
   mark:'Напиши своє послання снігом',stats:['Людей','Куль','Читали','Відео']},
 en:{def:'Happy Holidays!',snow:'Merry Christmas!',title:'Snow Globe',other:'UA',to:'Перемкнути на українську',
@@ -536,7 +537,7 @@ en:{def:'Happy Holidays!',snow:'Merry Christmas!',title:'Snow Globe',other:'UA',
   chips:['Thank you for being you','Sending hugs','Happy Holidays!','Merry Christmas!'],send:'Send to a friend ›',film:'Video for Stories',copy:'Copy link',ready:'Your video is ready',post:'Share ›',down:'Download',recing:'Recording video',load:'Building the village…',
   no:'This browser can’t show 3D, so there is no snow here. Open the link in Chrome or Safari.',
   hid:'There’s a message hidden in the snow. ',click:'Click the globe',shake:'Shake your phone',tap:'Tap the globe',tilt:'Now tilt and shake your phone',
-  copied:'Link copied',copiedAll:'Copied. Paste it in a chat',copyMe:'Copy the link:',share1:'There’s a message for you hidden in this globe. Open it and tap the globe',share0:'A snow globe for you. Open it and tap the globe',
+  copied:'Link copied',copiedAll:'Copied. Paste it in a chat',both:'Fill in both fields',one:'Fill in this one too',copyMe:'Copy the link:',
   nosound:'Sound doesn’t work here',norec:'This browser can’t record video',norec2:'Couldn’t start recording',recbad:'The video didn’t record, try again',useDown:'Use the Download button',inChrome:'Open the site in Chrome to save the video',
   mark:'Write your message in the snow',stats:['People','Globes','Read','Videos']}};
 const guess=()=>{for(const l of navigator.languages||[navigator.language||'']){const k=l.slice(0,2).toLowerCase();if(k==='en')return 'en';if(k==='uk'||k==='ru')return 'uk';}return 'en';};
@@ -863,21 +864,21 @@ async function boot(){
 let text='',msg='',dirty=false,got=false;                         // got: кулю отримали за посиланням
 const ui={open:false,sheet:$('#sheet'),
   space(){const s=this.sheet;return this.open?s.offsetHeight+this.kb+8:cv.clientHeight>cv.clientWidth?cv.clientHeight*.115:84;},kb:0,
-  show(v){if(!v&&this.open){commit();made();}this.open=v;document.body.classList.toggle('open',v);this.sheet.inert=!v;if(v){dirty=false;$('#t').value=got?'':text;$('#m').value=got?'':msg;(got||!text?$('#t'):$('#m')).focus({preventScroll:true});}else document.activeElement.blur();}};
+  show(v){if(!v&&this.open){commit();made();}this.open=v;document.body.classList.toggle('open',v);this.sheet.inert=!v;if(v){dirty=false;for(const k of ['#t','#m'])$(k).removeAttribute('aria-invalid');$('#t').value=got?'':text;$('#m').value=got?'':msg;(got||!text?$('#t'):$('#m')).focus({preventScroll:true});}else document.activeElement.blur();}};
 const url=()=>location.origin+location.pathname.replace(/index\.html$/,'')+(lang==='en'?'en/':'')+toHash(text,msg);      // en/ потрібна лише для англійської картки в чаті
 function setText(t,m='',now){t=clean(t);m=cleanM(m);const same=t===text&&cur;text=t;msg=m;engrave(t||DEF);compose(m||t||T.snow);if(!same||now)plant(t||DEF,now);
   document.title=(t?t+' · ':'')+T.title;$('#own').textContent=got?T.reply:T.own;hint();return same;}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200);}
 let deb=0;
-for(const id of ['#t','#m'])$(id).addEventListener('input',()=>{dirty=true;if(id==='#t')engrave(clean($('#t').value)||DEF);clearTimeout(deb);deb=setTimeout(commit,900);});
+for(const id of ['#t','#m'])$(id).addEventListener('input',()=>{dirty=true;$(id).removeAttribute('aria-invalid');if(id==='#t')engrave(clean($('#t').value)||DEF);clearTimeout(deb);deb=setTimeout(commit,900);});
 function commit(){clearTimeout(deb);if(!dirty)return;dirty=false;got=false;const t=clean($('#t').value),m=cleanM($('#m').value);if(t===text&&m===msg)return;
   const same=setText(t,m);history.replaceState(null,'',toHash(t,m)||location.pathname+location.search);if(same)shake(.85);}      // інше послання: одразу показати, як воно виглядає
 $('#own').onclick=()=>{document.body.classList.add('tried');ui.show(true);};$('#close').onclick=()=>{commit();ui.show(false);};
-document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{dirty=true;$('#m').value=b.textContent;commit();});
+document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{dirty=true;$('#m').value=b.textContent;$('#m').removeAttribute('aria-invalid');commit();});
 function speak(){                                                 // підставити всі написи поточною мовою
   document.documentElement.lang=lang;document.title=T.title;
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T[e.dataset.i]);document.querySelectorAll('[data-a]').forEach(e=>e.setAttribute('aria-label',T[e.dataset.a]));
-  document.querySelectorAll('.chips button').forEach((b,i)=>b.textContent=T.chips[i]);$('#t').placeholder=T.def;$('#m').placeholder=T.snow;
+  document.querySelectorAll('.chips button').forEach((b,i)=>b.textContent=T.chips[i]);
   $('#lang').textContent=T.other;$('#lang').setAttribute('aria-label',T.to);$('#lang').lang=lang==='uk'?'en':'uk';}
 $('#lang').onclick=()=>{lang=lang==='uk'?'en':'uk';T=I18N[lang];DEF=T.def;try{localStorage.setItem('kulia-lang',lang);}catch(e){}
   speak();if(cur){setText(text,msg);if(!text)stitch(DEF);}if(document.body.classList.contains('stats'))stats();};
@@ -893,13 +894,13 @@ function made(){const h=toHash(text,msg);if(got||!h||mine.has(h))return;mine.add
 async function stats(){const [p,m,r,v,c,g]=await Promise.all(['people','made','read','video','threads','telegram'].map(k=>count(k,'get'))),f=x=>x===null?'?':x.toLocaleString(lang),[a,b,d,e]=T.stats;
   $('#stats').textContent=`${a} ${f(p)} · ${b} ${f(m)} · ${d} ${f(r)} · ${e} ${f(v)} · Threads ${f(c)} · TG ${f(g)}`;document.body.classList.add('stats');}
 async function copy(s,ok){try{await navigator.clipboard.writeText(s);toast(ok);}catch(e){prompt(T.copyMe,s);}}
-// перед відправкою завжди беремо те, що зараз у полях: інакше відповідь на отриману кулю пішла б із чужими словами
-function take(){if(ui.open)dirty=true;commit();made();}
-$('#copy').onclick=()=>{take();copy(url(),T.copied);};
-// посилання їде всередині тексту: окремо частина програм бере лише адресу
-async function send(){take();const s=(msg?T.share1:T.share0)+'.\n'+url();
+// обидва поля обов'язкові; беремо завжди те, що зараз у полях, тому у відповідь не потраплять чужі слова
+function take(){const e=['#t','#m'].map(k=>$(k)).filter(x=>{const no=!clean(x.value);x.setAttribute('aria-invalid',no);return no;});
+  if(e.length){e[0].focus();toast(e.length>1?T.both:T.one);return false;}dirty=true;commit();made();return true;}
+$('#copy').onclick=()=>{if(take())copy(url(),T.copied);};
+async function send(){if(!take())return;const s=url();
   if(!navigator.share||!matchMedia('(pointer:coarse)').matches)return copy(s,T.copiedAll);   // на комп'ютері меню «Поділитися» незвичне, там просто копіюємо
-  let ok=false,q;try{q=navigator.share({text:s});}catch(e){q=Promise.reject(e);}
+  let ok=false,q;try{q=navigator.share({url:s});}catch(e){q=Promise.reject(e);}
   try{navigator.clipboard.writeText(s).then(()=>{ok=true;},()=>{});}catch(e){}               // копія про запас, якщо меню закрили
   try{await q;ui.show(false);}catch(x){if(ok)toast(T.copiedAll);else if(x.name!=='AbortError')copy(s,T.copiedAll);}}
 $('#send').onclick=send;$('#form').onsubmit=e=>e.preventDefault();
@@ -982,7 +983,7 @@ function frame(dt){                                               // один к
 $('#cs').onclick=async()=>{try{await navigator.share({files:[clipFile]});}catch(e){if(e.name!=='AbortError')toast(T.useDown);}};
 $('#dl').onclick=e=>{if(/; wv\)/.test(navigator.userAgent)){e.preventDefault();toast(T.inChrome);}};   // вбудований браузер Android не зберігає такі файли
 $('#cx').onclick=()=>{document.body.classList.remove('clip');$('#clip').inert=true;$('#cv').pause();if(music.on)music.ac.resume();};
-$('#film').onclick=()=>{music.wake();made();clip();};$('#film2').onclick=()=>{music.wake();take();const go=()=>job?setTimeout(go,60):clip();go();};
+$('#film').onclick=()=>{music.wake();made();clip();};$('#film2').onclick=()=>{if(!take())return;music.wake();const go=()=>job?setTimeout(go,60):clip();go();};
 
 /* ---------- Головний цикл ---------- */
 let prev=0,acc=0,fr=[],born=0,calm=0,shown=false;
