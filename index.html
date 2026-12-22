@@ -844,12 +844,12 @@ $('#own').onclick=()=>{ui.show(true);};$('#close').onclick=()=>{commit();ui.show
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{dirty=true;$('#m').value=b.dataset.t;commit();});
 /* ---------- Лічильники: лише «+1», без текстів, імен і адрес ---------- */
 const HOST='leonardonedavinci.github.io',LIVE=location.hostname===HOST;
-const count=(k,op='hit')=>LIVE?fetch(`https://abacus.jasoncameron.dev/${op}/${HOST}/snow-globe-${k}`,{cache:'no-store',keepalive:true,referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():r.status===404?{value:0}:{value:null}).then(j=>j.value).catch(()=>null):Promise.resolve(null);
+const count=(k,op='hit')=>LIVE?fetch(`https://abacus.jasoncameron.dev/${op}/${HOST}/snow-globe-2-${k}`,{cache:'no-store',keepalive:true,referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():r.status===404?{value:0}:{value:null}).then(j=>j.value).catch(()=>null):Promise.resolve(null);
 // свої кулі пам'ятає лише цей телефон: щоб не рахувати двічі й не плутати власну кулю з отриманою
 const mine=new Set((()=>{try{return JSON.parse(localStorage.getItem('kulia-mine'))||[];}catch(e){return [];}})());let read=false;
 function made(){const h=toHash(text,msg);if(got||!h||mine.has(h))return;mine.add(h);count('made');
   try{localStorage.setItem('kulia-mine',JSON.stringify([...mine].slice(-200)));}catch(e){}
-  try{if(!localStorage.getItem('kulia')){localStorage.setItem('kulia','1');count('people');}}catch(e){}}
+  try{if(!localStorage.getItem('kulia-2')){localStorage.setItem('kulia-2','1');count('people');}}catch(e){}}
 async function stats(){const [p,m,r,v,c,g]=await Promise.all(['people','made','read','video','threads','telegram'].map(k=>count(k,'get'))),f=x=>x===null?'?':x.toLocaleString('uk-UA');
   $('#stats').textContent=`Людей ${f(p)} · Куль ${f(m)} · Читали ${f(r)} · Відео ${f(v)} · Threads ${f(c)} · TG ${f(g)}`;document.body.classList.add('stats');}
 async function copy(){commit();made();try{await navigator.clipboard.writeText(url());toast('Посилання скопійовано');}catch(e){prompt('Скопіюй посилання:',url());}}
