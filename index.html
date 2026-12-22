@@ -48,8 +48,8 @@ button:active{transform:scale(.97)}
 #t::placeholder,#m::placeholder{color:#8E8E93;font-weight:500}
 #sheet input:focus-visible{outline:2px solid var(--ink)}
 #sheet input[aria-invalid=true]{outline:3px solid #D92D20;background:#FEECEB}#sheet small{display:none;color:#C4261A;font-size:14px;font-weight:700;margin:7px 0 0 2px}#sheet input[aria-invalid=true]+small{display:block}
-#go{position:relative}#menu{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:2;background:#fff;border-radius:20px;padding:8px;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 12px 40px rgba(0,0,0,.28);animation:pop .16s ease-out}#menu[hidden]{display:none}@keyframes pop{from{opacity:0;transform:translateY(8px)}}
-#menu>*{display:flex;align-items:center;width:100%;height:50px;padding:0 16px;border-radius:13px;font-size:17px;font-weight:650;color:var(--ink);text-decoration:none;text-align:left}#menu>:hover{background:var(--field)}#menu>:focus-visible{outline-offset:-2px;outline:2px solid var(--ink)}
+#menu{display:flex;align-items:center;height:56px;padding:4px;border-radius:999px;background:var(--field);box-shadow:inset 0 0 0 1.5px #DADAE0;animation:pop .18s ease-out}#menu[hidden],#send[hidden]{display:none}@keyframes pop{from{opacity:0;transform:scale(.98)}}
+#ln{flex:1;min-width:0;height:48px;padding:0 8px 0 18px;font-size:16px;font-weight:550;color:var(--ink);outline:0;text-overflow:ellipsis}#cp{flex:none;min-width:132px;height:48px;padding:0 20px;border-radius:999px;background:var(--ink);color:#fff;font-size:16px;font-weight:700}
 .chips{display:flex;gap:8px;margin:12px -24px 16px;padding:0 24px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;height:44px;padding:0 16px;border-radius:14px;box-shadow:inset 0 0 0 1.5px #E0E0E5;font-size:15px;font-weight:600}
 #send,.cta{width:100%;height:56px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:17px}
@@ -105,8 +105,8 @@ button:active{transform:scale(.97)}
     <label for="m" data-i="insnow"></label>
     <input id="m" maxlength="36" autocomplete="off" enterkeyhint="done" aria-describedby="me"><small id="me" data-i="need"></small>
     <div class="chips"><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button></div>
-    <div id="go"><div id="menu" hidden><button id="cp" type="button"></button><a id="sg" target="_blank" rel="noopener">Telegram</a><a id="sw" target="_blank" rel="noopener">WhatsApp</a></div>
-    <button id="send" type="button" aria-expanded="false" data-i="send"></button></div>
+    <div id="go"><div id="menu" hidden><input id="ln" readonly data-a="link"><button id="cp" type="button"></button></div>
+    <button id="send" type="button" data-i="send"></button></div>
   </form>
 </section>
 <section id="clip" role="dialog" aria-labelledby="ct" inert>
@@ -529,7 +529,7 @@ uk:{def:'Веселих свят!',snow:'З Різдвом!',title:'Сніжна
   chips:['Дякую, що ти є','Обіймаю','Веселих свят!','З Різдвом!'],send:'Надіслати другові ›',ready:'Відео готове',post:'Викласти ›',down:'Завантажити',recing:'Знімаю відео',load:'Будую село…',
   no:'Цей браузер не показує 3D, тому снігу тут немає. Відкрий посилання в Chrome або Safari.',
   hid:'У снігу сховане послання. ',click:'Клацни по кулі',shake:'Струсни телефон',tap:'Торкнись кулі',tilt:'Тепер нахиляй і труси телефон',
-  copy:'Скопіювати посилання',copied:'Скопійовано ✓',need:'Заповни це поле',copyMe:'Скопіюй посилання:',
+  copy:'Скопіювати',copied:'Скопійовано ✓',link:'Посилання на кулю',need:'Заповни це поле',
   nosound:'Звук тут не працює',norec:'Цей браузер не вміє знімати відео',norec2:'Не вдалося почати запис',recbad:'Відео не записалося, спробуй ще раз',useDown:'Скористайся кнопкою «Завантажити»',inChrome:'Відкрий сайт у Chrome, щоб зберегти відео',
   mark:'Напиши своє послання снігом',stats:['Людей','Куль','Читали','Відео']},
 en:{def:'Happy Holidays!',snow:'Merry Christmas!',title:'Snow Globe',other:'UA',to:'Перемкнути на українську',
@@ -538,7 +538,7 @@ en:{def:'Happy Holidays!',snow:'Merry Christmas!',title:'Snow Globe',other:'UA',
   chips:['Thank you for being you','Sending hugs','Happy Holidays!','Merry Christmas!'],send:'Send to a friend ›',ready:'Your video is ready',post:'Share ›',down:'Download',recing:'Recording video',load:'Building the village…',
   no:'This browser can’t show 3D, so there is no snow here. Open the link in Chrome or Safari.',
   hid:'There’s a message hidden in the snow. ',click:'Click the globe',shake:'Shake your phone',tap:'Tap the globe',tilt:'Now tilt and shake your phone',
-  copy:'Copy link',copied:'Copied ✓',need:'Fill in this field',copyMe:'Copy the link:',
+  copy:'Copy',copied:'Copied ✓',link:'Link to the globe',need:'Fill in this field',
   nosound:'Sound doesn’t work here',norec:'This browser can’t record video',norec2:'Couldn’t start recording',recbad:'The video didn’t record, try again',useDown:'Use the Download button',inChrome:'Open the site in Chrome to save the video',
   mark:'Write your message in the snow',stats:['People','Globes','Read','Videos']}};
 const guess=()=>{for(const l of navigator.languages||[navigator.language||'']){const k=l.slice(0,2).toLowerCase();if(k==='en')return 'en';if(k==='uk'||k==='ru')return 'uk';}return 'en';};
@@ -871,7 +871,7 @@ function setText(t,m='',now){t=clean(t);m=cleanM(m);const same=t===text&&cur;tex
   document.title=(t?t+' · ':'')+T.title;$('#own').textContent=got?T.reply:T.own;hint();return same;}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200);}
 let deb=0;
-for(const id of ['#t','#m'])$(id).addEventListener('input',()=>{dirty=true;$(id).removeAttribute('aria-invalid');if(id==='#t')engrave(clean($('#t').value)||DEF);clearTimeout(deb);deb=setTimeout(commit,900);});
+for(const id of ['#t','#m'])$(id).addEventListener('input',()=>{dirty=true;menu(false);$(id).removeAttribute('aria-invalid');if(id==='#t')engrave(clean($('#t').value)||DEF);clearTimeout(deb);deb=setTimeout(commit,900);});
 function commit(){clearTimeout(deb);if(!dirty)return;dirty=false;got=false;typed=true;const t=clean($('#t').value),m=cleanM($('#m').value);if(t===text&&m===msg)return;
   const same=setText(t,m);history.replaceState(null,'',toHash(t,m)||location.pathname+location.search);if(same)shake(.85);}      // інше послання: одразу показати, як воно виглядає
 $('#own').onclick=()=>{document.body.classList.add('tried');ui.show(true);};$('#close').onclick=()=>{commit();ui.show(false);};
@@ -889,7 +889,7 @@ const HOST='leonardonedavinci.github.io',LIVE=location.hostname===HOST;
 const count=(k,op='hit')=>LIVE?fetch(`https://abacus.jasoncameron.dev/${op}/${HOST}/snow-globe-2-${k}`,{cache:'no-store',keepalive:true,referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():r.status===404?{value:0}:{value:null}).then(j=>j.value).catch(()=>null):Promise.resolve(null);
 // свої кулі пам'ятає лише цей телефон: щоб не рахувати двічі й не плутати власну кулю з отриманою
 // браузер до десяти хвилин тримає стару сторінку: якщо вийшла нова, один раз оновити її самим
-const VER='ea01afbf';async function fresh(){try{const v=(await(await fetch('ver.txt',{cache:'no-store'})).text()).trim();
+const VER='ffb32458';async function fresh(){try{const v=(await(await fetch('ver.txt',{cache:'no-store'})).text()).trim();
   if(!/^[0-9a-f]{8}$/.test(v)||v===VER||sessionStorage.getItem('kulia-ver')===v)return;sessionStorage.setItem('kulia-ver',v);
   await fetch(location.pathname+location.search,{cache:'reload'});if(!ui.open&&!typed&&!rec.on)location.reload();}catch(e){}}
 if(location.protocol==='https:'||Q.has('fresh'))fresh();
@@ -903,15 +903,15 @@ async function stats(){const [p,m,r,v,c,g]=await Promise.all(['people','made','r
 function take(){const e=['#t','#m'].map(k=>$(k)).filter(x=>{const no=!clean(x.value);x.setAttribute('aria-invalid',no);return no;});
   if(e.length){if(fine)e[0].focus();return false;}dirty=true;commit();made();return true;}
 // на телефоні працює системне меню «Поділитися», на комп'ютері й у браузерах без нього — наше. У буфер пишемо лише з кнопки «Скопіювати»: інакше браузер питає дозволу
-function menu(on){const m=$('#menu');if(!on===m.hidden)return;m.hidden=!on;$('#send').setAttribute('aria-expanded',on);if(!on)return;
-  const e=encodeURIComponent(url());$('#cp').textContent=T.copy;$('#sg').href='https://t.me/share/url?url='+e;$('#sw').href='https://wa.me/?text='+e;$('#cp').focus({preventScroll:true});}
-async function send(){if(!$('#menu').hidden){menu(false);return;}if(!take())return;
+function menu(on){const m=$('#menu');if(!on===m.hidden)return;m.hidden=!on;$('#send').hidden=on;clearTimeout(menu.t);if(!on)return;
+  $('#ln').value=url();$('#cp').textContent=T.copy;$('#cp').focus({preventScroll:true});}
+async function send(){if(!take())return;
   if(!navigator.share||!matchMedia('(pointer:coarse)').matches)return menu(true);
   try{await navigator.share({url:url()});ui.show(false);}catch(x){if(x.name!=='AbortError')menu(true);}}
 $('#cp').onclick=async()=>{const s=url();let ok=false;try{await navigator.clipboard.writeText(s);ok=true;}catch(e){
-    const a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;top:0;opacity:0';$('#go').append(a);a.select();try{ok=document.execCommand('copy');}catch(x){}a.remove();}
-  if(!ok){prompt(T.copyMe,s);return;}$('#cp').textContent=T.copied;setTimeout(()=>menu(false),1300);};
-$('#sg').onclick=$('#sw').onclick=()=>setTimeout(()=>menu(false),0);
+    $('#ln').select();try{ok=document.execCommand('copy');}catch(x){}}
+  if(!ok){$('#ln').select();return;}$('#cp').textContent=T.copied;clearTimeout(menu.t);menu.t=setTimeout(()=>menu(false),2200);};      // не вийшло: посилання вже виділене, його можна скопіювати вручну
+$('#ln').onfocus=()=>$('#ln').select();
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#go'))menu(false);});
 $('#send').onclick=send;$('#form').onsubmit=e=>e.preventDefault();
 // «Далі» веде до другого поля, а не відправляє недописане; «Готово» на телефоні ховає клавіатуру
