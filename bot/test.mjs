@@ -15,8 +15,12 @@ const I18N=new Function(part('const I18N={','const guess=')+';return I18N;')();
 
 /* Бот так, як його бачить Telegram */
 const TOKEN='123456:TEST-token',HOST='https://bot.example';let hook;
+// профіль бота в Telegram: без тексту своєю мовою людина бачить текст для всіх інших
+let saved={},writes=0;const myProfile=(op,what,{language_code:l,...value})=>{if(op==='s'){(saved[what]??={})[l]=value;writes++;return{ok:true,result:true};}
+  const v=saved[what]?.[l]||saved[what]?.['']||{};return{ok:true,result:what==='Commands'?v.commands||[]:v};};
 const realFetch=globalThis.fetch;
 const telegram=(over={})=>async(url,o)=>{const method=url.split('/').pop(),body=JSON.parse(o.body);if(method==='setWebhook')hook={url,body};
+  const my=method.match(/^([gs])etMy(\w+)$/);if(my&&!over[method])return Response.json(myProfile(my[1],my[2],body));
   return Response.json(over[method]||{getMe:{ok:true,result:{username:'test_bot',supports_inline_queries:true}},getWebhookInfo:{ok:true,result:{pending_update_count:0}},
     setWebhook:{ok:true,result:true},answerInlineQuery:{ok:false,description:'Bad Request: query is too old and response timeout expired or query ID is invalid'}}[method]);};
 globalThis.fetch=telegram();
@@ -105,6 +109,17 @@ await test('/setup показує стан бота: ім’я, inline-режи�
   assert((await text({getMe:{ok:true,result:{username:'x',supports_inline_queries:false}}})).includes('ВИМКНЕНО'));
   assert((await text({answerInlineQuery:{ok:false,description:'Bad Request: BUTTON_URL_INVALID'}})).includes('BUTTON_URL_INVALID'));
   assert((await text({getWebhookInfo:{ok:true,result:{pending_update_count:3,last_error_message:'403 Forbidden',last_error_date:1}}})).includes('403 Forbidden'));});
+
+await test('профіль бота: uk і ru українською, решта англійською, у межах лімітів Telegram',async()=>{
+  const run=async over=>{globalThis.fetch=telegram(over);const r=await get('/setup'),t=await r.text();globalThis.fetch=realFetch;assert.equal(r.status,200);assert(!t.includes('TEST-token'));return t;};
+  saved={Name:{'':{name:'Сніжна куля'}}};writes=0;assert((await run()).includes('Профіль: українською та англійською'));assert.equal(writes,12);
+  const LIMIT={Name:['name',64],ShortDescription:['short_description',120],Description:['description',512]};
+  for(const [what,[key,max]] of Object.entries(LIMIT))for(const l of ['','uk','ru']){const v=saved[what][l][key];
+    assert(v&&v.length<=max,what);assert.equal(/[а-яіїєґ]/i.test(v),l!=='',what+l);if(what==='Description')assert(v.includes('@test_bot'));}
+  assert.equal(saved.Commands[''].commands[0].description,'How to use');for(const l of ['uk','ru'])assert.equal(saved.Commands[l].commands[0].description,'Як користуватися');
+  writes=0;await run();assert.equal(writes,0);                                       // удруге нічого не переписує
+  saved.Name.uk.name='Інша';await run();assert.equal(writes,1);assert.equal(saved.Name.uk.name,'Сніжна куля');
+  saved={};const t=await run({setMyName:{ok:false,description:'Too Many Requests: retry after 9'}});assert(t.includes('Готово')&&t.includes('не оновлено (Name: Too Many Requests'),t);assert(saved.Description.uk);});
 
 await test('/setup не показує токен, коли Telegram відмовив або мовчить',async()=>{
   for(const f of [async()=>Response.json({ok:false,description:'Unauthorized'},{status:401}),async u=>{throw new Error(u);}]){

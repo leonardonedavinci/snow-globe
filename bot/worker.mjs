@@ -29,7 +29,12 @@ uk:{path:'',image:'preview.jpg',
 Наприклад: Моїм рідним / Обіймаю вас!
 
 Без « / » увесь текст буде посланням. У ньому до ${LM} символів, на підставці до ${LT}.`,
-  pick:'Вибрати чат'},
+  pick:'Вибрати чат',
+  profile:bot=>({Name:{name:'Сніжна куля'},ShortDescription:{short_description:'Сніжна куля з прихованим посланням для друга'},
+    Description:{description:`Надішли другові сніжну кулю з прихованим посланням. Друг торкнеться кулі, і сніжинки складуться в твої слова.
+
+У будь-якому чаті введи @${bot} і пробіл.`},
+    Commands:{commands:[{command:'start',description:'Як користуватися'}]}})},
 en:{path:'en/',image:'preview-en.jpg',
   ready:[['Happy Holidays!','Merry Christmas!'],['To my family','Sending you hugs!'],['To someone dear','Season’s greetings!'],['Glory to Ukraine!','Glory to the heroes!']],
   base:t=>`On the base: ${t||'a holiday greeting'}`,
@@ -42,7 +47,12 @@ en:{path:'en/',image:'preview-en.jpg',
 For example: To my family / Sending you hugs!
 
 Without “ / ” the whole text becomes the message. It can have up to ${LM} characters, the base up to ${LT}.`,
-  pick:'Choose a chat'}};
+  pick:'Choose a chat',
+  profile:bot=>({Name:{name:'Snow Globe'},ShortDescription:{short_description:'A snow globe with a hidden message for a friend'},
+    Description:{description:`Send a friend a snow globe with a hidden message. They tap the globe, and the snowflakes spell out your words.
+
+In any chat, type @${bot} and a space.`},
+    Commands:{commands:[{command:'start',description:'How to use'}]}})}};
 const textFor=user=>TEXT[/^(uk|ru)/i.test(user?.language_code||'')?'uk':'en'];      // так само, як на сайті
 
 /* ---------- Відповіді ---------- */
@@ -72,7 +82,18 @@ async function secretOf(token){const h=await crypto.subtle.digest('SHA-256',new 
   return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 const say=(text,status=200)=>new Response(text,{status,headers:{'content-type':'text/plain; charset=utf-8'}});
 
-// Відкрити /setup можна скільки завгодно разів і кому завгодно: він лише під’єднує цього бота до цієї ж адреси
+// Назва, опис і команди в профілі бота: Telegram показує кожному текст його мовою, а порожній код мови означає «для всіх інших».
+// Записуємо лише те, що змінилося: Telegram обмежує, як часто можна міняти профіль. Повертає помилку або порожній рядок.
+async function profile(api,bot){let failed='';
+  const fill=async language_code=>{for(const [what,want] of Object.entries(textFor({language_code}).profile(bot))){const [[key,value]]=Object.entries(want);
+    const {result}=await api('getMy'+what,{language_code});
+    const now=Array.isArray(result)?result.map(({command,description})=>({command,description})):result?.[key];
+    if(JSON.stringify(now)===JSON.stringify(value))continue;
+    const set=await api('setMy'+what,{...want,language_code});if(!set.ok)failed=`${what}: ${set.description}`;}};
+  await fill('');                                                      // спершу спільний текст: мова без свого тексту повертає саме його
+  await Promise.all(['uk','ru'].map(fill));return failed;}
+
+// Відкрити /setup можна скільки завгодно разів і кому завгодно: він лише під’єднує цього бота до цієї ж адреси, оновлює його профіль
 // й показує, що про нього каже Telegram. Текстів людей і токена у відповіді немає.
 async function setup(origin,token){
   const api=async(method,body={})=>(await fetch(`https://api.telegram.org/bot${token}/${method}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})).json();
@@ -83,9 +104,11 @@ async function setup(origin,token){
     if(!set.ok)return say(`Telegram відмовив: ${set.description}`,502);
     // запиту з номером 0 немає, тож Telegram відмовить саме через номер; інша причина означає, що йому не подобаються шаблони
     const {method,...body}=inline({id:'0',from:{language_code:'uk'},query:''}),probe=await api(method,body);
+    const failed=await profile(api,me.result.username).catch(()=>'Telegram не відповів');      // бот працює й без цього
     return say([`Готово, бот працює: @${me.result.username}`,
       `Inline-режим: ${me.result.supports_inline_queries?'увімкнено':'ВИМКНЕНО. Надішли @BotFather команду /setinline і вибери цього бота'}`,
       `Шаблони: ${/query/i.test(probe.description||'')?'Telegram приймає':probe.description}`,
+      `Профіль: ${failed?`не оновлено (${failed})`:'українською та англійською'}`,
       `Чекають доставки: ${was.pending_update_count||0}`,
       `Остання помилка доставки: ${was.last_error_message?`${was.last_error_message} (${new Date(was.last_error_date*1000).toISOString()})`:'немає'}`].join('\n'));}
   catch(e){return say('Telegram не відповів. Спробуй ще раз за хвилину.',502);}}
