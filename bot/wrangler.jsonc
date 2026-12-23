@@ -1,0 +1,9 @@
+{
+  "name": "snow-globe-bot",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // без логів: тексти людей і адреси запитів не зберігаються
+  "observability": { "enabled": false }
+}
