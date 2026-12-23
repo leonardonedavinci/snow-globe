@@ -16,7 +16,10 @@ const I18N=new Function(part('const I18N={','const guess=')+';return I18N;')();
 /* Бот так, як його бачить Telegram */
 const TOKEN='123456:TEST-token',HOST='https://bot.example';let hook;
 const realFetch=globalThis.fetch;
-globalThis.fetch=async(url,o)=>{hook={url,body:JSON.parse(o.body)};return Response.json({ok:true,result:true});};
+const telegram=(over={})=>async(url,o)=>{const method=url.split('/').pop(),body=JSON.parse(o.body);if(method==='setWebhook')hook={url,body};
+  return Response.json(over[method]||{getMe:{ok:true,result:{username:'test_bot',supports_inline_queries:true}},getWebhookInfo:{ok:true,result:{pending_update_count:0}},
+    setWebhook:{ok:true,result:true},answerInlineQuery:{ok:false,description:'Bad Request: query is too old and response timeout expired or query ID is invalid'}}[method]);};
+globalThis.fetch=telegram();
 const get=(path,env={BOT_TOKEN:TOKEN})=>worker.fetch(new Request(HOST+path),env);
 const setupReply=await get('/setup');globalThis.fetch=realFetch;
 const post=(body,secret=hook.body.secret_token,env={BOT_TOKEN:TOKEN})=>worker.fetch(new Request(HOST+'/',{method:'POST',
@@ -95,6 +98,13 @@ await test('webhook: без правильного секрету 403, /setup п
   for(const s of [null,'','wrong',TOKEN,'undefined'])assert.equal((await post(q,s)).status,403);
   assert.equal((await post(q,null,{})).status,403);assert.equal((await post(q,hook.body.secret_token,{})).status,403);
   assert.equal((await post('не json')).status,400);assert.equal((await get('/')).status,404);assert.equal((await get('/setup',{})).status,500);});
+
+await test('/setup показує стан бота: ім’я, inline-режим, шаблони, помилку доставки',async()=>{
+  const text=async over=>{globalThis.fetch=telegram(over);const t=await (await get('/setup')).text();globalThis.fetch=realFetch;assert(!t.includes('TEST-token'));return t;};
+  const ok=await text();for(const w of ['@test_bot','Inline-режим: увімкнено','Telegram приймає','помилка доставки: немає'])assert(ok.includes(w),ok);
+  assert((await text({getMe:{ok:true,result:{username:'x',supports_inline_queries:false}}})).includes('ВИМКНЕНО'));
+  assert((await text({answerInlineQuery:{ok:false,description:'Bad Request: BUTTON_URL_INVALID'}})).includes('BUTTON_URL_INVALID'));
+  assert((await text({getWebhookInfo:{ok:true,result:{pending_update_count:3,last_error_message:'403 Forbidden',last_error_date:1}}})).includes('403 Forbidden'));});
 
 await test('/setup не показує токен, коли Telegram відмовив або мовчить',async()=>{
   for(const f of [async()=>Response.json({ok:false,description:'Unauthorized'},{status:401}),async u=>{throw new Error(u);}]){

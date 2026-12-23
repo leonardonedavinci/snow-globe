@@ -73,11 +73,22 @@ async function secretOf(token){const h=await crypto.subtle.digest('SHA-256',new 
 const say=(text,status=200)=>new Response(text,{status,headers:{'content-type':'text/plain; charset=utf-8'}});
 
 // Відкрити /setup можна скільки завгодно разів і кому завгодно: він лише під’єднує цього бота до цієї ж адреси
-async function setup(origin,token){let r;
-  try{r=await(await fetch(`https://api.telegram.org/bot${token}/setWebhook`,{method:'POST',headers:{'content-type':'application/json'},
-    body:JSON.stringify({url:origin+'/',secret_token:await secretOf(token),allowed_updates:['inline_query','message']})})).json();}
-  catch(e){return say('Telegram не відповів. Спробуй ще раз за хвилину.',502);}
-  return r.ok?say('Готово, бот працює.'):say(`Telegram відмовив: ${r.description}. Перевір секрет BOT_TOKEN.`,502);}
+// й показує, що про нього каже Telegram. Текстів людей і токена у відповіді немає.
+async function setup(origin,token){
+  const api=async(method,body={})=>(await fetch(`https://api.telegram.org/bot${token}/${method}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})).json();
+  try{
+    const me=await api('getMe');if(!me.ok)return say(`Telegram відмовив: ${me.description}. Перевір секрет BOT_TOKEN.`,502);
+    const {result:was={}}=await api('getWebhookInfo');                 // до setWebhook, щоб побачити стару помилку
+    const set=await api('setWebhook',{url:origin+'/',secret_token:await secretOf(token),allowed_updates:['inline_query','message']});
+    if(!set.ok)return say(`Telegram відмовив: ${set.description}`,502);
+    // запиту з номером 0 немає, тож Telegram відмовить саме через номер; інша причина означає, що йому не подобаються шаблони
+    const {method,...body}=inline({id:'0',from:{language_code:'uk'},query:''}),probe=await api(method,body);
+    return say([`Готово, бот працює: @${me.result.username}`,
+      `Inline-режим: ${me.result.supports_inline_queries?'увімкнено':'ВИМКНЕНО. Надішли @BotFather команду /setinline і вибери цього бота'}`,
+      `Шаблони: ${/query/i.test(probe.description||'')?'Telegram приймає':probe.description}`,
+      `Чекають доставки: ${was.pending_update_count||0}`,
+      `Остання помилка доставки: ${was.last_error_message?`${was.last_error_message} (${new Date(was.last_error_date*1000).toISOString()})`:'немає'}`].join('\n'));}
+  catch(e){return say('Telegram не відповів. Спробуй ще раз за хвилину.',502);}}
 
 export default{async fetch(request,env){
   const {pathname,origin}=new URL(request.url),token=(env.BOT_TOKEN||'').trim();

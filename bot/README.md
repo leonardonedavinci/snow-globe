@@ -12,28 +12,30 @@
 
 **2. Репозиторій.**
 
-1. У меню відкрий **Workers & Pages** → **Create application** → **GitHub**.
+1. У меню відкрий **Workers & Pages** → **Create application** → **From Git repository** → **GitHub**.
 2. Увійди в GitHub і дай Cloudflare доступ лише до репозиторію `snow-globe`.
 3. Вибери його та заповни:
    - назва: `snow-globe-bot` (саме така, інакше збірка не пройде);
    - **Build command**: порожньо;
    - **Deploy command**: `npx wrangler deploy`;
-   - **Root directory** (може бути в додаткових налаштуваннях): `bot`.
-4. Натисни **Save and Deploy** і дочекайся завершення.
+   - **Enable Preview builds**: вимкнено;
+   - **Advanced settings** → **Path**: `bot`;
+   - **API token name**: будь-яка назва. Цей службовий ключ Cloudflare створить для збірок.
+4. Натисни **Deploy** і дочекайся завершення.
 
 **3. Токен.**
 
-1. У Worker відкрий **Settings** → **Variables and Secrets** → **Add**.
-2. Тип **Secret**, назва `BOT_TOKEN`, значення: токен від @BotFather.
-3. Натисни **Deploy**.
+1. У Worker відкрий **Settings** → **Runtime variables and secrets** → **Add variable**.
+2. Спершу зміни тип на **Secret**, потім введи назву `BOT_TOKEN` і встав токен від @BotFather.
+3. Натисни **Deploy**. У таблиці має бути **Secret** і «Value encrypted». Якщо токен видно, видали змінну й додай її як Secret.
 
-Не додавай токен у **Build variables and secrets**: звідти бот його не бачить.
+Не додавай токен у змінні збірки (**Build variables**), бо звідти бот його не бачить, і не копіюй його в `wrangler.jsonc`, бо репозиторій публічний.
 
 **4. Webhook.** На сторінці Worker знайди його адресу, що закінчується на `.workers.dev`. Відкрий її, дописавши `/setup`:
 
 `https://snow-globe-bot.<твоє-ім’я>.workers.dev/setup`
 
-Має з’явитися «Готово, бот працює». Другий секрет, для webhook, створювати не треба: бот сам виводить його з токена й перевіряє в кожному запиті.
+Має з’явитися «Готово, бот працює» та ім’я бота. Нижче видно, чи ввімкнено inline-режим і чи була помилка доставки: з цього варто почати, якщо бот мовчить. Другий секрет, для webhook, створювати не треба: бот сам виводить його з токена й перевіряє в кожному запиті.
 
 Далі кожна зміна в `main` розгортається сама. Якщо зміниш токен у @BotFather, онови секрет і ще раз відкрий `/setup`.
 
