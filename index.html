@@ -538,7 +538,7 @@ const I18N={
 uk:{def:'Веселих свят!',snow:'З Різдвом!',title:'Сніжна куля',other:'EN',to:'Switch to English',
   canvas:'Сніжна куля з українським селом. Пробіл струшує кулю, стрілки обертають.',nav:'Керування',musicA:'Музична скринька',filmA:'Зняти відео для сторіс',closeA:'Закрити',
   own:'Написати послання',reply:'Відповісти кулею',h:'Напиши снігом',p:'Друг торкнеться кулі, і сніжинки складуться в послання.',base:'На підставці',insnow:'У снігу, коли друг торкнеться кулі',
-  opt:'(необов’язково)',ideas:'Готові написи',chips:[['Веселих свят!','З Різдвом!'],['Моїм рідним','Обіймаю вас!'],['Україна','Миру Україні!'],['З любов’ю','Дякую, що ти є']],   // [на підставці, у снігу]
+  opt:'(необов’язково)',ideas:'Готові написи',chips:[['Веселих свят!','З Різдвом!'],['Моїм рідним','Обіймаю вас!'],['Україна','Миру Україні!'],['Слава Україні!','Героям слава!']],   // [на підставці, у снігу]
   send:'Надіслати другові',taps:'Натиснули',ready:'Відео готове',post:'Викласти ›',down:'Завантажити',recing:'Знімаю відео',load:'Будую село…',
   no:'Цей браузер не показує 3D, тому снігу тут немає. Відкрий посилання в Chrome або Safari.',
   hid:', тут послання',click:'Клацни по кулі',shake:'Торкнись кулі або струсни',tap:'Торкнись кулі',tilt:'Тепер нахиляй і труси телефон',
@@ -548,7 +548,7 @@ uk:{def:'Веселих свят!',snow:'З Різдвом!',title:'Сніжна
 en:{def:'Happy Holidays!',snow:'Merry Christmas!',title:'Snow Globe',other:'UA',to:'Перемкнути на українську',
   canvas:'A snow globe with a Ukrainian village inside. Space shakes it, arrow keys turn it.',nav:'Controls',musicA:'Music box',filmA:'Record a video for Stories',closeA:'Close',
   own:'Write a message',reply:'Reply with a globe',h:'Write in the snow',p:'Your friend taps the globe and the snowflakes spell out your message.',base:'On the base',insnow:'In the snow, after a tap on the globe',
-  opt:'(optional)',ideas:'Ready-made messages',chips:[['Happy Holidays!','Merry Christmas!'],['To my family','Sending you hugs!'],['Ukraine','Peace to Ukraine!'],['With love','Thank you for being you']],
+  opt:'(optional)',ideas:'Ready-made messages',chips:[['Happy Holidays!','Merry Christmas!'],['To my family','Sending you hugs!'],['Ukraine','Peace to Ukraine!'],['Glory to Ukraine!','Glory to the heroes!']],
   send:'Send to a friend',taps:'Taps',ready:'Your video is ready',post:'Share ›',down:'Download',recing:'Recording video',load:'Building the village…',
   no:'This browser can’t show 3D, so there is no snow here. Open the link in Chrome or Safari.',
   hid:', it’s for you',click:'Click the globe',shake:'Tap the globe or shake',tap:'Tap the globe',tilt:'Now tilt and shake your phone',
@@ -906,7 +906,7 @@ const HOST='leonardonedavinci.github.io',LIVE=location.hostname===HOST;
 const count=(k,op='hit')=>LIVE?fetch(`https://abacus.jasoncameron.dev/${op}/${HOST}/snow-globe-2-${k}`,{cache:'no-store',keepalive:true,referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():r.status===404?{value:0}:{value:null}).then(j=>j.value).catch(()=>null):Promise.resolve(null);
 // свої кулі пам'ятає лише цей телефон: щоб не рахувати двічі й не плутати власну кулю з отриманою
 // браузер до десяти хвилин тримає стару сторінку: якщо вийшла нова, один раз оновити її самим
-const VER='3248fa53';async function fresh(){try{const v=(await(await fetch('ver.txt',{cache:'no-store'})).text()).trim();
+const VER='ee2b5c05';async function fresh(){try{const v=(await(await fetch('ver.txt',{cache:'no-store'})).text()).trim();
   if(!/^[0-9a-f]{8}$/.test(v)||v===VER||sessionStorage.getItem('kulia-ver')===v)return;sessionStorage.setItem('kulia-ver',v);
   await fetch(location.pathname+location.search,{cache:'reload'});if(!ui.open&&!typed&&!rec.on)location.reload();}catch(e){}}
 if(location.protocol==='https:'||Q.has('fresh'))fresh();
